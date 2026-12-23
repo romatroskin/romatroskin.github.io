@@ -6,10 +6,11 @@ import { glowTexture } from '../textures'
 
 const LEAD = 0.42 // how far along the film the order runs ahead of the camera
 const TRAIL = 14
-const AMBER = new Color('#ffb347').multiplyScalar(1.9) // bright enough to bloom
+const AMBER = new Color('#ffb347')
+const BLOOMING = AMBER.clone().multiplyScalar(1.9) // without bloom this would clip to yellow
 
 /** The order: an amber light that flies the route just ahead of the visitor. */
-export function Signal({ filmRef }: { filmRef: RefObject<number> }) {
+export function Signal({ filmRef, bloom }: { filmRef: RefObject<number>; bloom: boolean }) {
   const lights = useRef<Group>(null)
   const map = useMemo(glowTexture, [])
   useFrame(({ clock }) => {
@@ -23,7 +24,7 @@ export function Signal({ filmRef }: { filmRef: RefObject<number> }) {
     <group ref={lights}>
       {Array.from({ length: TRAIL }, (_, i) => (
         <sprite key={i} scale={i ? 1.5 * (1 - i / TRAIL) + 0.2 : 4.6}>
-          <spriteMaterial map={map} color={AMBER} transparent opacity={i ? 0.7 * (1 - i / TRAIL) : 1} blending={AdditiveBlending} depthWrite={false} fog={false} />
+          <spriteMaterial map={map} color={bloom ? BLOOMING : AMBER} transparent opacity={i ? 0.7 * (1 - i / TRAIL) : 1} blending={AdditiveBlending} depthWrite={false} fog={false} />
         </sprite>
       ))}
     </group>

@@ -61,7 +61,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <Street reflections={quality.reflections} />
       <Shop />
       <Rain count={quality.rain} />
-      <Signal filmRef={filmRef} />
+      <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}
       {location.search.includes('fps') && <FpsMeter label={experience} />}
       <Lifecycle onReady={onReady} onLost={onLost} />
