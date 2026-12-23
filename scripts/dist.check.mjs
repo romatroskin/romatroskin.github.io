@@ -36,3 +36,8 @@ test('compressed copies match the page', () => {
   assert.equal(gunzipSync(readFileSync('dist/index.html.gz')).toString(), html)
   assert.ok(!existsSync('dist-ssr'))
 })
+
+// Without this page the host answers a missing script with the home page, and browsers cache that as the script.
+test('missing files get a real not-found page', () => {
+  assert.match(readFileSync('dist/404.html', 'utf8'), /Page not found/)
+})
