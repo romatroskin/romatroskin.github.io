@@ -13,12 +13,25 @@
   inset: 0;
 }
 
-/* Stand-in for the rendered stills. */
+/* The gradient shows until the picture for this stop arrives. */
 .still {
-  background:
-    radial-gradient(60% 45% at 78% 100%, rgb(255 61 154 / 0.28), transparent),
-    radial-gradient(55% 50% at 20% 100%, rgb(40 231 255 / 0.2), transparent),
-    var(--night);
+  background: var(--still, none) center / cover, linear-gradient(var(--night), #1b1433);
+}
+
+.still[data-stop='city'] { --still: url('/stills/city-wide.webp'); }
+.still[data-stop='storefront'] { --still: url('/stills/storefront-wide.webp'); }
+.still[data-stop='engine'] { --still: url('/stills/engine-wide.webp'); }
+.still[data-stop='control-room'] { --still: url('/stills/control-room-wide.webp'); }
+.still[data-stop='phone'] { --still: url('/stills/phone-wide.webp'); }
+.still[data-stop='contact'] { --still: url('/stills/contact-wide.webp'); }
+
+@media (max-aspect-ratio: 1) {
+  .still[data-stop='city'] { --still: url('/stills/city-tall.webp'); }
+  .still[data-stop='storefront'] { --still: url('/stills/storefront-tall.webp'); }
+  .still[data-stop='engine'] { --still: url('/stills/engine-tall.webp'); }
+  .still[data-stop='control-room'] { --still: url('/stills/control-room-tall.webp'); }
+  .still[data-stop='phone'] { --still: url('/stills/phone-tall.webp'); }
+  .still[data-stop='contact'] { --still: url('/stills/contact-tall.webp'); }
 }
 
 .scene {

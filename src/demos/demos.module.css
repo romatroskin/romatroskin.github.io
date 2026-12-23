@@ -190,8 +190,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .nodes li::before {
     animation: arrive 4.5s ease-out infinite;
-    animation-delay: inherit;
   }
+
+  .nodes li:nth-child(2)::before { animation-delay: 0.6s; }
+  .nodes li:nth-child(3)::before { animation-delay: 1.2s; }
+  .nodes li:nth-child(4)::before { animation-delay: 1.8s; }
+  .nodes li:nth-child(5)::before { animation-delay: 2.4s; }
 }
 
 @keyframes arrive {
@@ -219,8 +223,16 @@
 
 .figures {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0.75rem;
   margin: 0;
+}
+
+@media (max-width: 359px) {
+  .figures {
+    font-size: 0.875rem;
+  }
 }
 
 .figures dt {

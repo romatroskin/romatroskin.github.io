@@ -2,11 +2,11 @@
 
 ## What This Is
 
-A production-ready portfolio/landing page for Puff Puff Dev, a Flutter mobile development consultancy. The site showcases the brand through animated wave backgrounds using Perlin noise and parallax scrolling, with full accessibility support, dark/light theming, SEO optimization, contact form integration, and optimized performance. Built with React 18, TypeScript, and Vite.
+The website of Puff Puff Dev, which builds websites, web apps and mobile apps for business. Rebuilt in December 2026 as a scroll-driven flight through a 3D neon city with working demos. See `docs/superpowers/specs/2026-12-23-neon-city-redesign-design.md`; the requirements below describe the earlier wave-themed site.
 
 ## Core Value
 
-Visitors experience a polished, professional site that demonstrates technical craft through smooth animations while clearly communicating Puff Puff Dev's services and value proposition.
+A business owner understands the offer within seconds, sees each capability working, and can start a project from anywhere on the page.
 
 ## Requirements
 

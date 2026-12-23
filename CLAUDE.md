@@ -2,36 +2,35 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Build & Development Commands
+## Commands
 
 ```bash
-npm run dev       # Start development server with HMR
-npm run build     # TypeScript compile + Vite production build
-npm run lint      # Run ESLint
-npm run preview   # Preview production build locally
-npm run deploy    # Build and deploy to GitHub Pages via gh-pages
+npm ci --legacy-peer-deps  # Install
+npm run dev                # Development server
+npm test -- --run          # Unit and accessibility tests
+npm run lint               # ESLint
+npm run build              # Type check, build and prerender into dist/
+npm run test:dist          # Check the built files
 ```
+
+Any push to `main` deploys the live site.
 
 ## Architecture
 
-This is a portfolio/landing page for "Puff Puff Dev" built with React 18, TypeScript, and Vite.
+One page for Puff Puff Dev: websites, web apps and mobile apps for business. React 18, TypeScript, Vite, React Three Fiber v8.
 
-### Animation System
+- `src/film`: `FilmProvider` turns native scroll into a film position from 0 to 5, read per frame through `positionRef` so it never re-renders. `PinnedPanel` lays a demo over its 3D screen with a CSS homography; `quads.ts` carries the corners from the scene.
+- `src/stops`: the six sections. Copy is in `src/film/stops.ts`.
+- `src/order`: one fictional order shared by every demo in `src/demos`.
+- `src/experience`: picks `still`, `lite` or `full`. `Backdrop` lazy-loads the scene, retries after a failure, and falls back to `public/stills`.
+- `src/scene`: `cityPlan.ts` places everything, `cameraPath.ts` moves the camera, `set/` draws it, `quality.ts` sets and lowers quality.
 
-The site features animated wave backgrounds driven by **Perlin noise** and **react-spring**:
+The HTML is prerendered (`scripts/prerender.mjs`), so components must render without `window` and match on hydration.
 
-- [Perlin.tsx](src/components/Perlin.tsx) - Perlin/Simplex noise implementation for organic wave movement
-- [Waves.tsx](src/components/Waves.tsx) - Class component that generates animated SVG wave paths using noise-based point calculation at 30fps
-- [WavyBackground.tsx](src/components/WavyBackground.tsx) - Wraps Wave with react-spring's `animated()` for scroll-reactive transforms
+## Rules
 
-### Scroll-Reactive Animations
-
-The main [App.tsx](src/App.tsx) uses `useScroll` from react-spring to bind scroll position to wave properties (height, amplitude, speed, scale). Waves are stacked with randomized noise offsets for visual depth.
-
-### Parallax Layout
-
-Content sections use `@react-spring/parallax` for scroll-based layered movement across multiple "pages".
-
-### Styling
-
-Uses PureCSS for the header menu system and modern-normalize for CSS reset.
+- Amber (`--amber`) is only for the order's signal and the main button.
+- Every demo is labelled "Demo", asks for nothing personal and makes no requests. Never invent clients, reviews or figures.
+- Text over the scene needs a backing panel that keeps WCAG AA contrast. Touch targets are at least 44px.
+- `cameraPath.test.ts` guards against jumps, collisions and badly framed screens. Run it after moving anything.
+- Third-party assets go in `THIRD_PARTY.md`.

@@ -20,8 +20,8 @@ export function Engine() {
       </p>
       {/* The key restarts the signal for each new order. */}
       <ol key={order.number} className={styles.nodes}>
-        {NODES.map(([name, job], i) => (
-          <li key={name} style={{ animationDelay: `${i * 0.6}s` }}>
+        {NODES.map(([name, job]) => (
+          <li key={name}>
             <strong>{name}</strong>
             <span>{job}</span>
           </li>

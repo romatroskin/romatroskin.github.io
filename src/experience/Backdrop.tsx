@@ -38,6 +38,9 @@ export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
   const { experience, live, setLive, giveUp } = useExperience()
   const [Scene, setScene] = useState<ComponentType<SceneProps> | null>(null)
   const [failures, setFailures] = useState<string[]>([])
+  // While the scene covers it, the still keeps its picture instead of downloading the next one.
+  const [stillStop, setStillStop] = useState(activeStop)
+  if (!live && stillStop !== activeStop) setStillStop(activeStop)
   const moving = experience !== 'still'
   const attempt = failures.length
 
@@ -70,7 +73,7 @@ export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
 
   return (
     <div className={styles.backdrop} aria-hidden="true" data-testid="backdrop" data-backdrop data-live={live}>
-      <div className={styles.still} data-testid="still" data-stop={activeStop} />
+      <div className={styles.still} data-testid="still" data-stop={stillStop} />
       {moving && Scene && (
         <div className={styles.scene}>
           <ErrorBoundary key={attempt} fallback={null} onError={(error) => fail(`scene: ${error}`)}>

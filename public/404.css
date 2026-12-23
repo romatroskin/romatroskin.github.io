@@ -1,0 +1,3 @@
+body { display: grid; place-content: center; gap: 1rem; min-height: 100vh; margin: 0; padding: 1.5rem; background: #05060f; color: #eef3ff; font: 1.1rem/1.6 system-ui, sans-serif; }
+h1, p { margin: 0; }
+a { color: #28e7ff; }

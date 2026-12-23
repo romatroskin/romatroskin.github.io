@@ -1,8 +1,7 @@
 // Checks the built site as it is served. Run after `npm run build`.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { brotliDecompressSync, gunzipSync } from 'node:zlib'
 
 const html = readFileSync('dist/index.html', 'utf8')
 const text = html.replace(/&#x27;/g, "'")
@@ -31,10 +30,25 @@ test('metadata describes the new business', () => {
   assert.deepEqual(schema.sameAs, ['https://github.com/puffpuffdev', 'https://linkedin.com/company/puffpuffdev'])
 })
 
-test('compressed copies match the page', () => {
-  assert.equal(brotliDecompressSync(readFileSync('dist/index.html.br')).toString(), html)
-  assert.equal(gunzipSync(readFileSync('dist/index.html.gz')).toString(), html)
+test('publishes only what visitors need', () => {
+  const files = readdirSync('dist', { recursive: true })
+  assert.deepEqual(files.filter((file) => /stats|\.map$|\.br$|\.gz$/.test(file)), [])
   assert.ok(!existsSync('dist-ssr'))
+})
+
+test('search engines are given the home page and nothing else', () => {
+  const urls = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
+  assert.deepEqual(urls, ['https://puffpuff.dev/'])
+  assert.match(readFileSync('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/puffpuff\.dev\/sitemap\.xml/)
+})
+
+test('security headers allow only what the page uses', () => {
+  const headers = readFileSync('dist/_headers', 'utf8')
+  assert.match(headers, /script-src 'self';/)
+  assert.match(headers, /form-action 'self' https:\/\/formspree\.io;/)
+  assert.match(headers, /frame-ancestors 'none'/)
+  // Anything inline would be blocked by that policy.
+  assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))|<style|\sstyle="|\son\w+="/)
 })
 
 // Without this page the host answers a missing script with the home page, and browsers cache that as the script.
