@@ -44,6 +44,6 @@ Running the "Deploy to GitHub Pages" workflow by hand replaces the old site ther
 
 ## Still to do
 
-- [ ] Google Search Console: add `puffpuff.dev` as a domain and submit `https://puffpuff.dev/sitemap.xml`.
+- [x] Google Search Console: add `puffpuff.dev` as a domain and submit `https://puffpuff.dev/sitemap.xml`.
 - [ ] Try the share card in a LinkedIn post preview.
 - [ ] Cloudflare: turn on uptime alerts. Web Analytics adds a script, so `public/_headers` must allow it first.

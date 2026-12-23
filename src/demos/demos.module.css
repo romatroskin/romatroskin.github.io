@@ -129,7 +129,7 @@
 .engine {
   max-width: 760px;
   padding: 1.4rem;
-  background: rgb(11 15 30 / 0.92);
+  background: rgb(11 15 30 / 0.97);
   border-radius: 10px;
 }
 
@@ -155,7 +155,8 @@
 .nodes li {
   position: relative;
   display: grid;
-  grid-template-columns: 8rem 1fr;
+  grid-template-columns: 7rem 1fr auto;
+  gap: 0 1rem;
   align-items: center;
   min-height: 56px;
   padding-left: 2.6rem;
@@ -164,6 +165,13 @@
 
 .nodes li strong {
   color: var(--text);
+}
+
+/* What this part did with the order, in the order's own colour. */
+.nodes .result {
+  color: var(--amber);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .nodes li::before {
@@ -341,17 +349,50 @@
   font-size: 0.85rem;
 }
 
-.progress {
-  padding: 0.9rem 1rem;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.07);
-  font-weight: 600;
-  text-align: center;
+.bowls {
+  display: flex;
+  justify-content: center;
+  margin-block: auto;
 }
 
-.progress[data-ready='true'] {
-  background: var(--amber);
-  color: var(--night);
+.bowls svg {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+/* Several bowls overlap a little, like on a tray. */
+.bowls svg + svg {
+  margin-left: -2.2rem;
+}
+
+.progress {
+  margin-top: auto;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.progress p {
+  font-weight: 600;
+}
+
+.progress ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+
+.progress li {
+  padding-top: 0.4rem;
+  border-top: 5px solid rgb(255 255 255 / 0.22);
+  color: #c8d1e8;
+}
+
+.progress li[data-done='true'] {
+  border-color: var(--amber);
+  color: var(--text);
 }
 
 .receipt li,
@@ -404,7 +445,13 @@
     align-items: stretch;
   }
   .nodes li {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
     align-content: center;
+  }
+  .nodes li strong {
+    grid-column: 1;
+  }
+  .nodes .result {
+    grid-area: 1 / 2 / 3;
   }
 }

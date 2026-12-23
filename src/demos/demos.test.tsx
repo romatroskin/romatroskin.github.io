@@ -61,6 +61,26 @@ describe('connected demos', () => {
     expect(dashboard().getByText('Ready')).toHaveFocus() // the button that had it is gone
   })
 
+  it('shows what each part of the engine did with this order', async () => {
+    await userEvent.click(shop().getByRole('button', { name: 'Add Spicy Miso' }))
+    await userEvent.click(shop().getByRole('button', { name: 'Add Veggie Shoyu' }))
+    await userEvent.click(shop().getByRole('button', { name: /Place order/ }))
+    const results = engine().getAllByRole('listitem').map((item) => item.lastElementChild!.textContent)
+    expect(results).toEqual(['2 bowls', 'Accepted', '$25', 'Saved', 'Cooking'])
+    await userEvent.click(dashboard().getByRole('button', { name: 'Mark ready' }))
+    expect(engine().getAllByRole('listitem')[4].lastElementChild).toHaveTextContent('Ready')
+  })
+
+  it('draws the ordered bowls on the phone and marks the step', async () => {
+    const bowls = () => phone().getByTestId('bowls').querySelectorAll('svg')
+    expect(bowls()).toHaveLength(1)
+    expect(view.container.querySelector('[aria-current=step]')).toHaveTextContent('Cooking')
+    await userEvent.click(dashboard().getByRole('button', { name: 'Mark ready' }))
+    expect(view.container.querySelector('[aria-current=step]')).toHaveTextContent('Ready')
+    await userEvent.click(phone().getByRole('button', { name: /Kumo Ramen/ }))
+    expect(phone().queryByTestId('bowls')).toBeNull() // the receipt takes its place
+  })
+
   it('opens the order from the phone notification', async () => {
     const notification = phone().getByRole('button', { name: /Kumo Ramen/ })
     expect(notification).toHaveAttribute('aria-expanded', 'false')

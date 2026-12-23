@@ -109,18 +109,98 @@ export const shopScreenTexture = once(() => {
     ctx.fillStyle = '#a81f18'
     ctx.fillRect(22, 26, 200, 24)
     ctx.fillRect(520, 386, 178, 50)
-    ;[22, 252, 482].forEach((x) => {
+    ;[['#efd8a8', 22], ['#cf5a22', 252], ['#74441f', 482]].forEach(([broth, x]) => {
       ctx.fillStyle = '#fffaf0'
-      ctx.fillRect(x, 70, 216, 294)
-      ctx.fillStyle = '#b3261e'
-      ctx.beginPath()
-      ctx.arc(x + 108, 170, 72, 0, Math.PI)
-      ctx.fill()
+      ctx.fillRect(Number(x), 70, 216, 294)
+      for (const [color, radius] of [['#b3261e', 74], ['#6d120d', 60], [String(broth), 56]] as const) {
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.arc(Number(x) + 108, 164, radius, 0, Math.PI * 2)
+        ctx.fill()
+      }
     })
   })
 })
 
 export const SHOP_WALL = '#170f1c'
+
+/** One window of the shop: curtain, lamps, shelf and guests at the counter. Each number is another window. */
+export const shopWindowTexture = once((which: string) =>
+  paint(420, 640, (ctx) => {
+    const random = seeded(Number(which) * 31 + 5)
+    const light = ctx.createRadialGradient(210, 250, 20, 210, 300, 420)
+    light.addColorStop(0, '#f0a04e')
+    light.addColorStop(0.5, '#b8552a')
+    light.addColorStop(1, '#4a1a16')
+    ctx.fillStyle = light
+    ctx.fillRect(0, 0, 420, 640)
+    // Bottles on a shelf
+    ctx.fillStyle = '#5a2418'
+    ctx.fillRect(0, 306, 420, 10)
+    for (let x = 14; x < 400; x += 26 + random() * 16) {
+      const height = 34 + random() * 40
+      ctx.fillStyle = random() > 0.5 ? '#6d2c1a' : '#7f3b1c'
+      ctx.fillRect(x, 306 - height, 17, height)
+      ctx.fillRect(x + 5, 294 - height, 7, 14)
+    }
+    // Lamps
+    for (const x of [105, 315]) {
+      ctx.fillStyle = '#2a0f10'
+      ctx.fillRect(x - 2, 0, 4, 190)
+      ctx.beginPath()
+      ctx.moveTo(x - 18, 186)
+      ctx.lineTo(x + 18, 186)
+      ctx.lineTo(x + 44, 220)
+      ctx.lineTo(x - 44, 220)
+      ctx.fill()
+      ctx.fillStyle = '#ffe2a8'
+      ctx.fillRect(x - 36, 220, 72, 9)
+    }
+    // Guests, seen from behind
+    ctx.fillStyle = '#1b0b10'
+    for (let x = 60 + random() * 50; x < 400; x += 120 + random() * 60) {
+      const top = 382 + random() * 26
+      ctx.beginPath()
+      ctx.arc(x, top, 34, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.roundRect(x - 62, top + 38, 124, 200, 46)
+      ctx.fill()
+    }
+    ctx.fillRect(0, 560, 420, 80)
+    // Curtain
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = '#8f1a14'
+      ctx.fillRect(i * 105 + 3, 0, 99, 118 + (i % 2) * 8)
+      ctx.fillStyle = '#e9c9a4'
+      ctx.beginPath()
+      ctx.arc(i * 105 + 52, 62, 24, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = '#8f1a14'
+      ctx.beginPath()
+      ctx.arc(i * 105 + 52, 62, 14, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // Frame
+    ctx.fillStyle = '#1c0c12'
+    ctx.fillRect(0, 0, 420, 8)
+    for (const x of [0, 204, 408]) ctx.fillRect(x, 0, 12, 640)
+  }),
+)
+
+/** Ribbed paper, lit from inside. Wraps around a lantern. */
+export const lanternTexture = once(() =>
+  paint(512, 256, (ctx) => {
+    const light = ctx.createLinearGradient(0, 0, 0, 256)
+    light.addColorStop(0, '#8c1510')
+    light.addColorStop(0.5, '#ff5a33')
+    light.addColorStop(1, '#8c1510')
+    ctx.fillStyle = light
+    ctx.fillRect(0, 0, 512, 256)
+    ctx.fillStyle = 'rgb(90 8 6 / 0.55)'
+    for (let y = 18; y < 250; y += 18) ctx.fillRect(0, y, 512, 4)
+  }),
+)
 export const signTexture = once(() => {
   return paint(1024, 192, (ctx) => {
     ctx.fillStyle = SHOP_WALL

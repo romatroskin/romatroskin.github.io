@@ -21,7 +21,7 @@
 /* Keeps copy readable over whatever the camera is flying past. */
 .frame:not([data-stop='city']) .copy {
   padding: 1.5rem;
-  background: rgb(5 6 15 / 0.82);
+  background: rgb(5 6 15 / 0.9);
   border-radius: 10px;
 }
 

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { AdditiveBlending } from 'three'
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
-import { glowTexture, SHOP_WALL, shopScreenTexture, signTexture } from '../textures'
+import { glowTexture, lanternTexture, SHOP_WALL, shopScreenTexture, shopWindowTexture, signTexture } from '../textures'
 
 const { position, yaw, width: WIDTH, height: HEIGHT } = SCREENS.storefront
 
@@ -10,6 +10,7 @@ const { position, yaw, width: WIDTH, height: HEIGHT } = SCREENS.storefront
 export function Shop({ pinned }: { pinned: boolean }) {
   const glow = useMemo(glowTexture, [])
   const sign = useMemo(signTexture, [])
+  const lantern = lanternTexture()
   const screen = useMemo(shopScreenTexture, [])
   return (
     <group position={[position[0], 0, position[2]]} rotation-y={yaw}>
@@ -19,15 +20,15 @@ export function Shop({ pinned }: { pinned: boolean }) {
         <meshBasicMaterial color={SHOP_WALL} />
       </mesh>
       {/* Warm interior seen through the windows left of the screen */}
-      {[-10.4, -7.4, -4.9].map((x) => (
+      {[-10.4, -7.4, -4.9].map((x, i) => (
         <mesh key={x} position={[x, 2.5, -0.15]}>
           <planeGeometry args={[2.1, 3.2]} />
-          <meshBasicMaterial color="#8a3a1e" />
+          <meshBasicMaterial map={shopWindowTexture(String(i))} />
         </mesh>
       ))}
       <mesh position={[-7.6, 2.6, -0.05]}>
         <planeGeometry args={[11, 6]} />
-        <meshBasicMaterial map={glow} color="#ff6a3c" transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial map={glow} color="#ff6a3c" transparent opacity={0.16} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       {/* Awning and name */}
       <mesh position={[-1, 6.05, 0.7]} rotation-x={0.45}>
@@ -42,9 +43,15 @@ export function Shop({ pinned }: { pinned: boolean }) {
       {[-11.4, -8.9, -6.2, -3.8, 4.1, 6.4].map((x) => (
         <group key={x} position={[x, 5.1, 1.2]}>
           <mesh scale={[1, 1.25, 1]}>
-            <sphereGeometry args={[0.36, 16, 12]} />
-            <meshBasicMaterial color="#ff4a2e" />
+            <sphereGeometry args={[0.36, 24, 16]} />
+            <meshBasicMaterial map={lantern} />
           </mesh>
+          {[0.43, -0.43].map((y) => (
+            <mesh key={y} position-y={y}>
+              <cylinderGeometry args={[0.17, 0.17, 0.08, 16]} />
+              <meshBasicMaterial color="#1c0c12" />
+            </mesh>
+          ))}
           <sprite scale={2.6}>
             <spriteMaterial map={glow} color="#ff4a2e" transparent opacity={0.55} blending={AdditiveBlending} depthWrite={false} />
           </sprite>

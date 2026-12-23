@@ -189,6 +189,15 @@ describe('ContactStop', () => {
   });
 
   describe('Form Submission', () => {
+    it('goes to the first field that needs attention', async () => {
+      const user = userEvent.setup();
+      render(<FilmProvider><ContactStop /></FilmProvider>);
+      await user.type(screen.getByLabelText(/name/i), 'Sam Lee');
+      await user.click(screen.getByRole('button', { name: /send message/i }));
+      expect(screen.getByLabelText(/email/i)).toHaveFocus();
+      expect(mockHandleSubmit).not.toHaveBeenCalled();
+    });
+
     it('shows loading state during submission', () => {
       mockUseForm.mockReturnValue([
         { submitting: true, succeeded: false, errors: null },

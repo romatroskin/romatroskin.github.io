@@ -90,6 +90,8 @@ export function ContactForm() {
       handleSubmit(e);
     } else {
       e.preventDefault();
+      const first = (['name', 'email', 'message'] as const).find((field) => newErrors[field]);
+      e.currentTarget.querySelector<HTMLElement>(`#contact-${first}`)?.focus();
     }
   }, [formData, validateField, isFormValid, handleSubmit]);
 
@@ -202,7 +204,7 @@ export function ContactForm() {
             aria-busy={state.submitting}
             className="cta"
           >
-            {state.submitting ? 'Sending...' : 'Send message'}
+            {state.submitting ? 'Sending…' : 'Send message'}
           </button>
           <p className={styles.privacy}>
             We use your details only to answer you. The form is delivered by{' '}
