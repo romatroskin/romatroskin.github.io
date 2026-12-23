@@ -354,6 +354,8 @@
 }
 
 @media (min-width: 900px) {
+  /* Taller, so they stay comfortable when the scene scales the screen down. */
+  .demo button { min-height: 54px; }
   .shop { height: 460px; }
   .dashboard { height: 500px; }
   .phone { height: 640px; }

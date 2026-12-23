@@ -44,6 +44,7 @@ export function CameraRig({ positionRef, filmRef, parallax }: CameraRigProps) {
       lens.fov = fov
       lens.updateProjectionMatrix()
     }
+    camera.updateMatrixWorld() // the pinned screens measure against this frame's camera
   }, -1)
   return null
 }

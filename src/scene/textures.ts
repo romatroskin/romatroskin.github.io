@@ -82,3 +82,35 @@ export function screenTexture(kind: ScreenKind) {
     }
   })
 }
+
+/** The shop's screen as seen from a distance, before the real demo takes over. */
+export function shopScreenTexture() {
+  return paint(720, 460, (ctx) => {
+    ctx.fillStyle = '#fff4e0'
+    ctx.fillRect(0, 0, 720, 460)
+    ctx.fillStyle = '#a81f18'
+    ctx.fillRect(22, 26, 200, 24)
+    ctx.fillRect(520, 386, 178, 50)
+    ;[22, 252, 482].forEach((x) => {
+      ctx.fillStyle = '#fffaf0'
+      ctx.fillRect(x, 70, 216, 294)
+      ctx.fillStyle = '#b3261e'
+      ctx.beginPath()
+      ctx.arc(x + 108, 170, 72, 0, Math.PI)
+      ctx.fill()
+    })
+  })
+}
+
+export function signTexture() {
+  return paint(1024, 192, (ctx) => {
+    ctx.font = "700 112px Unbounded, 'Arial Black', sans-serif"
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.shadowColor = '#ff2e4d'
+    ctx.shadowBlur = 34
+    ctx.fillStyle = '#ffd9d2'
+    ctx.fillText('KUMO RAMEN', 512, 98, 960)
+    ctx.fillText('KUMO RAMEN', 512, 98, 960)
+  })
+}

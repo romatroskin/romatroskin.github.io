@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { FpsMeter } from './FpsMeter'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
@@ -6,6 +7,7 @@ import { CameraRig } from './CameraRig'
 import { QUALITY } from './quality'
 import { Effects } from './set/Effects'
 import { Rain } from './set/Rain'
+import { Shop } from './set/Shop'
 import { Signal } from './set/Signal'
 import { Street } from './set/Street'
 import { Towers } from './set/Towers'
@@ -57,9 +59,11 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
       <Towers count={quality.towers} />
       <Street reflections={quality.reflections} />
+      <Shop />
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} />
       {quality.bloom && <Effects />}
+      {location.search.includes('fps') && <FpsMeter label={experience} />}
       <Lifecycle onReady={onReady} onLost={onLost} />
     </Canvas>
   )
