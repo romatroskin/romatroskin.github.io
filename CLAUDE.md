@@ -33,7 +33,8 @@ The HTML is prerendered (`scripts/prerender.mjs`), so components must render wit
 
 ## Rules
 
-- Amber (`--amber`) is only for the order's signal and the main button.
+- Amber (`--amber`) is only for the order's signal, the main button and the lit window in the logo.
+- The logo is `public/logo.svg`. After changing it, run `scripts/brand.mjs` to redraw the icons and share cards.
 - Every demo is labelled "Demo", asks for nothing personal and makes no requests. Never invent clients, reviews or figures.
 - Text over the scene needs a backing panel that keeps WCAG AA contrast. Touch targets are at least 44px.
 - `cameraPath.test.ts` guards against jumps, collisions and badly framed screens. Run it after moving anything.

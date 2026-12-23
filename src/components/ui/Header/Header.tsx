@@ -25,7 +25,7 @@ export default function Header({ onNavigate, activeStop }: HeaderProps) {
     <header className={styles.header}>
       <nav className={styles.bar} aria-label={header.main}>
         <a {...stopLink('city', onNavigate)} className={styles.brand} aria-label={header.home}>
-          <img src="/dp_white.svg" alt="" width="14" height="32" />
+          <img src="/logo.svg" alt="" width="20" height="32" />
           <span>Puff Puff Dev</span>
         </a>
         <ul className={styles.links}>
