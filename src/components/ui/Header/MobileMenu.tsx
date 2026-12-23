@@ -1,125 +1,72 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'body-scroll-lock';
-import { type NavItem } from './Header.types';
-import styles from './MobileMenu.module.css';
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import type { StopId } from '@/film/stops'
+import { navItems } from './Header.types'
+import styles from './MobileMenu.module.css'
 
 interface MobileMenuProps {
-  isOpen: boolean;
-  onClose: () => void;
-  navItems: NavItem[];
-  onNavigate: (page: number) => void;
-  currentPage: number;
+  isOpen: boolean
+  onClose: () => void
+  onNavigate: (stop: StopId) => void
+  activeStop: StopId
 }
 
-export function MobileMenu({ isOpen, onClose, navItems, onNavigate, currentPage }: MobileMenuProps) {
-  const menuRef = useRef<HTMLElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMenuProps) {
+  const menu = useRef<HTMLDivElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
 
-  // Prevent body scroll when menu is open (iOS Safari compatible)
   useEffect(() => {
-    if (isOpen) {
-      disableBodyScroll(document.body);
-      // Focus the close button when menu opens
-      closeButtonRef.current?.focus();
-    } else {
-      enableBodyScroll(document.body);
+    if (!isOpen) return
+    closeButton.current?.focus()
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = ''
     }
-    return () => clearAllBodyScrollLocks();
-  }, [isOpen]);
+  }, [isOpen])
 
-  // Handle Escape key to close menu
-  useEffect(() => {
-    if (!isOpen) return;
+  if (!isOpen) return null
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') return onClose()
+    if (event.key !== 'Tab') return
+    const items = menu.current!.querySelectorAll<HTMLElement>('button, a[href]')
+    const edge = event.shiftKey ? items[0] : items[items.length - 1]
+    if (document.activeElement !== edge) return
+    event.preventDefault()
+    ;(event.shiftKey ? items[items.length - 1] : items[0]).focus()
+  }
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Manual focus trap
-  const handleKeyDownTrap = useCallback((e: React.KeyboardEvent) => {
-    if (e.key !== 'Tab' || !menuRef.current) return;
-
-    const focusableElements = menuRef.current.querySelectorAll<HTMLElement>(
-      'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    if (e.shiftKey && document.activeElement === firstElement) {
-      e.preventDefault();
-      lastElement?.focus();
-    } else if (!e.shiftKey && document.activeElement === lastElement) {
-      e.preventDefault();
-      firstElement?.focus();
-    }
-  }, []);
-
-  if (!isOpen) return null;
-
-  const handleNavClick = (e: React.MouseEvent, item: NavItem) => {
-    if (item.isExternal) return; // Let external links work normally
-    e.preventDefault();
-    const targetPage = item.page;
-    // Immediately release scroll lock and close menu
-    clearAllBodyScrollLocks();
-    onClose();
-    // Small delay to let overlay unmount and touch events release (iOS fix)
-    setTimeout(() => {
-      onNavigate(targetPage);
-    }, 50);
-  };
+  const go = (stop: StopId) => (event: MouseEvent) => {
+    event.preventDefault()
+    onClose()
+    // Wait for the scroll lock to lift, or iOS ignores the scroll.
+    setTimeout(() => onNavigate(stop), 50)
+  }
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <nav
-        ref={menuRef}
+      <div
+        ref={menu}
         className={styles.menu}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDownTrap}
-        aria-label="Mobile navigation"
         role="dialog"
         aria-modal="true"
+        aria-label="Menu"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={onKeyDown}
       >
-        <button
-          ref={closeButtonRef}
-          onClick={onClose}
-          className={styles.closeButton}
-          aria-label="Close menu"
-        >
+        <button ref={closeButton} type="button" onClick={onClose} className={styles.close} aria-label="Close menu">
           <span aria-hidden="true">&times;</span>
         </button>
-
-        <ul className={styles.navList}>
-          {navItems.map((item) => (
-            <li key={item.label} className={styles.navItem}>
-              {item.isExternal ? (
-                <a
-                  href={item.href}
-                  className={styles.navLink}
-                  onClick={onClose}
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <a
-                  href="#"
-                  className={`${styles.navLink} ${currentPage === item.page ? styles.navLinkActive : ''}`}
-                  onClick={(e) => handleNavClick(e, item)}
-                  aria-current={currentPage === item.page ? 'page' : undefined}
-                >
-                  {item.label}
-                </a>
-              )}
+        <ul>
+          {navItems.map(({ label, stop }) => (
+            <li key={stop}>
+              <a href={`#${stop}`} onClick={go(stop)} aria-current={activeStop === stop || undefined}>
+                {label}
+              </a>
             </li>
           ))}
         </ul>
-      </nav>
+      </div>
     </div>
-  );
+  )
 }

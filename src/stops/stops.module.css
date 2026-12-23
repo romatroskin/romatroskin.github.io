@@ -1,0 +1,74 @@
+.stop {
+  min-height: 140svh;
+}
+
+.frame {
+  display: grid;
+  gap: 2rem;
+  padding: 6rem var(--gutter) 3rem;
+}
+
+.copy {
+  max-width: 34rem;
+}
+
+.copy p {
+  margin-top: 1rem;
+  max-width: 32rem;
+  font-size: 1.1em;
+}
+
+/* Keeps copy readable over whatever the camera is flying past. */
+.stop:not(#city) .copy {
+  padding: 1.5rem;
+  background: rgb(5 6 15 / 0.82);
+  border-radius: 10px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.stage {
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  #city .frame,
+  .frame[data-stop='city'] {
+    align-content: end;
+    min-height: 100svh;
+    padding-bottom: 4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .stop {
+    min-height: 200svh;
+  }
+
+  .frame {
+    position: sticky;
+    top: 0;
+    grid-template-columns: minmax(18rem, 5fr) 7fr;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 5.5rem 3rem;
+  }
+
+  .frame[data-stop='city'] {
+    grid-template-columns: 1fr;
+  }
+
+  .frame[data-stop='city'] .copy {
+    max-width: 56rem;
+  }
+
+  .stage {
+    justify-self: center;
+    width: 100%;
+  }
+}

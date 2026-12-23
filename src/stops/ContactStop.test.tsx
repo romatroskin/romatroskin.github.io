@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
-import ContactSection from './ContactSection';
+import { FilmProvider } from '@/film/FilmProvider';
+import { ContactStop } from './ContactStop';
 
 // Mock @formspree/react
 const mockHandleSubmit = vi.fn((e) => e.preventDefault());
@@ -27,7 +28,7 @@ vi.mock('react-social-icons', () => ({
 import { useForm } from '@formspree/react';
 const mockUseForm = vi.mocked(useForm);
 
-describe('ContactSection', () => {
+describe('ContactStop', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset useForm mock to default state
@@ -39,7 +40,7 @@ describe('ContactSection', () => {
 
   describe('Rendering', () => {
     it('renders contact form with all required fields', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       expect(screen.getByLabelText(/name/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
@@ -48,13 +49,13 @@ describe('ContactSection', () => {
     });
 
     it('renders section heading', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      expect(screen.getByRole('heading', { name: /get in touch/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /let's build yours/i })).toBeInTheDocument();
     });
 
     it('renders social links', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const socialIcons = screen.getAllByTestId('social-icon');
       expect(socialIcons).toHaveLength(2);
@@ -69,13 +70,13 @@ describe('ContactSection', () => {
 
   describe('Accessibility', () => {
     it('has no accessibility violations', async () => {
-      const { container } = render(<ContactSection />);
+      const { container } = render(<FilmProvider><ContactStop /></FilmProvider>);
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });
 
     it('has accessible form labels', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       // All inputs have associated labels
       const nameInput = screen.getByLabelText(/name/i);
@@ -88,7 +89,7 @@ describe('ContactSection', () => {
     });
 
     it('marks required fields with aria-required', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       expect(screen.getByLabelText(/name/i)).toHaveAttribute('aria-required', 'true');
       expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-required', 'true');
@@ -96,9 +97,9 @@ describe('ContactSection', () => {
     });
 
     it('has section with proper landmark', () => {
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      const section = screen.getByRole('region', { name: /get in touch/i });
+      const section = screen.getByRole('region', { name: /let's build yours/i });
       expect(section).toBeInTheDocument();
     });
   });
@@ -106,7 +107,7 @@ describe('ContactSection', () => {
   describe('Validation', () => {
     it('shows error on blur when name is empty', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const nameInput = screen.getByLabelText(/name/i);
       await user.click(nameInput);
@@ -119,7 +120,7 @@ describe('ContactSection', () => {
 
     it('shows error on blur when email is empty', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const emailInput = screen.getByLabelText(/email/i);
       await user.click(emailInput);
@@ -132,7 +133,7 @@ describe('ContactSection', () => {
 
     it('shows error for invalid email format', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const emailInput = screen.getByLabelText(/email/i);
       await user.type(emailInput, 'invalid-email');
@@ -145,7 +146,7 @@ describe('ContactSection', () => {
 
     it('shows error on blur when message is empty', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const messageInput = screen.getByLabelText(/message/i);
       await user.click(messageInput);
@@ -158,7 +159,7 @@ describe('ContactSection', () => {
 
     it('sets aria-invalid when field has error', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const nameInput = screen.getByLabelText(/name/i);
       await user.click(nameInput);
@@ -171,7 +172,7 @@ describe('ContactSection', () => {
 
     it('clears error when valid input provided', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const nameInput = screen.getByLabelText(/name/i);
       await user.click(nameInput);
@@ -197,7 +198,7 @@ describe('ContactSection', () => {
         mockHandleSubmit,
       ]);
 
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const submitButton = screen.getByRole('button', { name: /sending/i });
       expect(submitButton).toBeDisabled();
@@ -210,7 +211,7 @@ describe('ContactSection', () => {
         mockHandleSubmit,
       ]);
 
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       expect(screen.getByText(/thank you/i)).toBeInTheDocument();
       expect(screen.queryByRole('form')).not.toBeInTheDocument();
@@ -222,7 +223,7 @@ describe('ContactSection', () => {
         mockHandleSubmit,
       ]);
 
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const socialIcons = screen.getAllByTestId('social-icon');
       expect(socialIcons).toHaveLength(2);
@@ -232,7 +233,7 @@ describe('ContactSection', () => {
   describe('Keyboard Navigation', () => {
     it('allows tab navigation through form fields', async () => {
       const user = userEvent.setup();
-      render(<ContactSection />);
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
       const nameInput = screen.getByLabelText(/name/i);
       const emailInput = screen.getByLabelText(/email/i);

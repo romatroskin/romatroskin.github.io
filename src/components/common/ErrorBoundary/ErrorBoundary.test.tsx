@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ErrorBoundary, WaveAnimationFallback, AppFallback } from './ErrorBoundary';
+import { ErrorBoundary, AppFallback } from './ErrorBoundary';
 
 // Component that throws an error
 function ThrowError({ shouldThrow }: { shouldThrow: boolean }) {
@@ -89,31 +89,6 @@ describe('ErrorBoundary', () => {
       );
 
       expect(screen.getByText('No error')).toBeInTheDocument();
-    });
-  });
-
-  describe('WaveAnimationFallback', () => {
-    it('renders gradient fallback with accessibility label', () => {
-      render(
-        <WaveAnimationFallback
-          error={new Error('Wave error')}
-          resetErrorBoundary={() => {}}
-        />
-      );
-
-      const fallback = screen.getByRole('img', { name: /background animation unavailable/i });
-      expect(fallback).toBeInTheDocument();
-    });
-
-    it('does not show retry button (silent fallback)', () => {
-      render(
-        <WaveAnimationFallback
-          error={new Error('Wave error')}
-          resetErrorBoundary={() => {}}
-        />
-      );
-
-      expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
   });
 

@@ -1,117 +1,84 @@
 .header {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 5;
-  padding: 0.5rem;
-  background: transparent;
-  transition: transform 400ms ease;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: linear-gradient(rgb(5 6 15 / 0.85), transparent);
 }
 
-.menu {
+.bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.9rem var(--gutter);
 }
 
-.logo {
-  width: 1.5rem;
-  height: 1.5rem;
-  background: url('https://raw.githubusercontent.com/PuffPuffDev/puff_puff_brand/main/logos/dp_white.svg') no-repeat center center;
-  background-size: contain;
-  display: block;
-}
-
-.navList {
-  list-style: none;
+.brand {
   display: flex;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-}
-
-.navItem {
-  /* Individual nav item styling */
-}
-
-.navLink {
-  color: white;
-  text-decoration: none;
-  padding: 0.75rem 1rem;
+  align-items: center;
+  gap: 0.7rem;
   min-height: 44px;
+  margin-right: auto;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.links a {
   display: inline-flex;
   align-items: center;
-  transition: color var(--transition-fast);
+  min-height: 44px;
+  padding: 0 0.8rem;
+  color: var(--text);
 }
 
-.navLink:hover,
-.navLink:focus {
-  color: var(--color-accent);
-  background: none;
+.links a:hover,
+.links a[aria-current] {
+  color: var(--cyan);
 }
 
-.navLinkActive {
-  color: var(--color-accent);
+.cta {
+  padding-inline: 1.1rem;
+  font-size: 0.95rem;
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.hamburger {
+.burger {
   display: none;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 8px;
   width: 44px;
   height: 44px;
-  padding: 12px;
-  background: transparent;
-  border: none;
+  padding: 0 10px;
+  background: none;
+  border: 0;
   cursor: pointer;
 }
 
-.hamburgerLine {
-  display: block;
-  width: 100%;
+.burger span {
   height: 2px;
-  background: #fff;
-  border-radius: 1px;
-  transition: transform var(--transition-fast);
+  background: var(--text);
 }
 
-.hamburger:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Show hamburger on mobile, hide nav list */
-@media (max-width: 768px) {
-  .menu {
-    padding: 0 0.5rem;
+@media (max-width: 899px) {
+  .bar {
+    gap: 0.6rem;
   }
-
-  .hamburger {
-    display: flex;
-    flex-shrink: 0;
-  }
-
-  .navList {
+  .links {
     display: none;
   }
-
-  .headerActions {
-    /* Theme toggle between logo and hamburger */
-    margin-left: auto;
-    margin-right: 0.5rem;
+  .burger {
+    display: flex;
   }
 }
 
-@media only screen and (max-width: 375px) {
-  .logo {
+@media (max-width: 420px) {
+  .brand span {
     display: none;
   }
 }

@@ -1,80 +1,59 @@
-import { useState } from 'react';
-import { animated } from "react-spring";
-import { MobileMenu } from './MobileMenu';
-import { navItems } from './Header.types';
-import styles from "./Header.module.css";
+import { useCallback, useRef, useState, type MouseEvent } from 'react'
+import type { StopId } from '@/film/stops'
+import { MobileMenu } from './MobileMenu'
+import { navItems } from './Header.types'
+import styles from './Header.module.css'
 
 interface HeaderProps {
-    onNavigate?: (page: number) => void;
-    currentPage?: number;
-    children?: React.ReactNode;
+  onNavigate: (stop: StopId) => void
+  activeStop: StopId
 }
 
-function Header({ onNavigate, currentPage = 0, children }: HeaderProps) {
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+export default function Header({ onNavigate, activeStop }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
 
-    const handleNavClick = (e: React.MouseEvent, page: number) => {
-        e.preventDefault();
-        onNavigate?.(page);
-    };
+  const go = (stop: StopId) => (event: MouseEvent) => {
+    event.preventDefault()
+    onNavigate(stop)
+  }
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false)
+    menuButton.current?.focus()
+  }, [])
 
-    return (
-        <animated.header className={styles.header}>
-            <nav className={styles.menu}>
-                <a
-                    href="#"
-                    className={styles.logo}
-                    aria-label="Puff Puff Dev Home"
-                    onClick={(e) => handleNavClick(e, 0)}
-                />
-                <ul className={styles.navList}>
-                    {navItems.map((item) => (
-                        <li key={item.label} className={styles.navItem}>
-                            {item.isExternal ? (
-                                <a href={item.href} className={styles.navLink}>
-                                    {item.label}
-                                </a>
-                            ) : (
-                                <a
-                                    href="#"
-                                    className={`${styles.navLink} ${currentPage === item.page ? styles.navLinkActive : ""}`}
-                                    onClick={(e) => handleNavClick(e, item.page)}
-                                    aria-current={currentPage === item.page ? 'page' : undefined}
-                                >
-                                    {item.label}
-                                </a>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-                {children && (
-                    <div className={styles.headerActions}>
-                        {children}
-                    </div>
-                )}
-                <button
-                    className={styles.hamburger}
-                    onClick={() => setIsMobileMenuOpen(true)}
-                    aria-label="Open menu"
-                    aria-expanded={isMobileMenuOpen}
-                    aria-controls="mobile-menu"
-                >
-                    <span className={styles.hamburgerLine} aria-hidden="true" />
-                    <span className={styles.hamburgerLine} aria-hidden="true" />
-                    <span className={styles.hamburgerLine} aria-hidden="true" />
-                </button>
-            </nav>
-            <MobileMenu
-                isOpen={isMobileMenuOpen}
-                onClose={() => setIsMobileMenuOpen(false)}
-                navItems={navItems}
-                onNavigate={(page) => {
-                    onNavigate?.(page);
-                }}
-                currentPage={currentPage}
-            />
-        </animated.header>
-    );
+  return (
+    <header className={styles.header}>
+      <nav className={styles.bar} aria-label="Main">
+        <a href="#city" className={styles.brand} aria-label="Puff Puff Dev home" onClick={go('city')}>
+          <img src="/dp_white.svg" alt="" width="14" height="32" />
+          <span>Puff Puff Dev</span>
+        </a>
+        <ul className={styles.links}>
+          {navItems.map(({ label, stop }) => (
+            <li key={stop}>
+              <a href={`#${stop}`} onClick={go(stop)} aria-current={activeStop === stop || undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href="#contact" className={`cta ${styles.cta}`} onClick={go('contact')}>
+          Start a project
+        </a>
+        <button
+          ref={menuButton}
+          type="button"
+          className={styles.burger}
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+          aria-expanded={menuOpen}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+      </nav>
+      <MobileMenu isOpen={menuOpen} onClose={closeMenu} onNavigate={onNavigate} activeStop={activeStop} />
+    </header>
+  )
 }
-
-export default Header;

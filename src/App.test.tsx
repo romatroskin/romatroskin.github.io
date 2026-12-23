@@ -1,77 +1,41 @@
-import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { axe } from 'vitest-axe';
-import App from '@/App';
-
-// Mock usehooks-ts to avoid window size issues in tests
-vi.mock('usehooks-ts', () => ({
-  useWindowSize: () => ({ width: 1024, height: 768 })
-}));
-
-// Mock react-spring parallax to avoid scroll container issues
-vi.mock('@react-spring/parallax', () => ({
-  Parallax: React.forwardRef<HTMLDivElement, { children: React.ReactNode }>(
-    function MockParallax({ children }, ref) {
-      return <div data-testid="parallax" ref={ref}>{children}</div>;
-    }
-  ),
-  ParallaxLayer: ({ children }: { children: React.ReactNode }) => <div data-testid="parallax-layer">{children}</div>,
-  IParallax: {}
-}));
+import { describe, it, expect } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { axe } from 'vitest-axe'
+import App from '@/App'
+import { STOPS } from '@/film/stops'
 
 describe('App', () => {
-  it('renders without crashing', () => {
-    render(<App />);
-    // Verify the main content renders - use getByAltText for the logo
-    expect(screen.getByAltText('Puff Puff logo')).toBeInTheDocument();
-  });
+  it('leads with one headline about the visitor’s business', () => {
+    render(<App />)
+    const headings = screen.getAllByRole('heading', { level: 1 })
+    expect(headings).toHaveLength(1)
+    expect(headings[0]).toHaveTextContent('We build the software your business runs on.')
+  })
 
-  it('renders Header component', () => {
-    render(<App />);
-    expect(screen.getByRole('banner')).toBeInTheDocument();
-  });
+  it('shows all six stops in story order', () => {
+    render(<App />)
+    const main = screen.getByRole('main')
+    const regions = STOPS.map((stop) => within(main).getByRole('region', { name: stop.title }))
+    expect(regions.map((region) => region.id)).toEqual(STOPS.map((stop) => stop.id))
+  })
 
-  it('renders hero content', () => {
-    render(<App />);
-    expect(screen.getByText(/Where Code Meets Creativity/i)).toBeInTheDocument();
-    expect(screen.getByText(/Dreams Take Shape/i)).toBeInTheDocument();
-  });
+  it('has dropped the old mobile-only copy', () => {
+    render(<App />)
+    expect(document.body.textContent).not.toMatch(/Craft Applications Workshop|Dreams Take Shape/)
+  })
 
-  it('renders intro section', async () => {
-    render(<App />);
-    // Wait for lazy loaded ServicesSection to load
-    await waitFor(() => {
-      expect(screen.getByText(/Craft Applications Workshop/i)).toBeInTheDocument();
-    });
-  });
+  it('takes "Start a project" to the contact form', async () => {
+    history.replaceState(null, '', '/')
+    render(<App />)
+    const main = within(screen.getByRole('main'))
+    await userEvent.click(main.getByRole('link', { name: 'Start a project' }))
+    expect(location.hash).toBe('#contact')
+    await waitFor(() => expect(main.getByRole('heading', { name: "Let's build yours." })).toHaveFocus())
+  })
 
-  it('renders about section', () => {
-    render(<App />);
-    // Use getAllByText since "About" appears in nav and section
-    const aboutElements = screen.getAllByText(/About/i);
-    expect(aboutElements.length).toBeGreaterThan(0);
-  });
-
-  describe('Accessibility', () => {
-    it('has no accessibility violations on initial render', async () => {
-      const { container } = render(<App />);
-      // Wait for lazy loaded components to render
-      await waitFor(() => {
-        expect(screen.getByRole('main')).toBeInTheDocument();
-      });
-      const results = await axe(container);
-      expect(results).toHaveNoViolations();
-    });
-
-    it('has main landmark', () => {
-      render(<App />);
-      expect(screen.getByRole('main')).toBeInTheDocument();
-    });
-
-    it('has banner landmark (header)', () => {
-      render(<App />);
-      expect(screen.getByRole('banner')).toBeInTheDocument();
-    });
-  });
-});
+  it('has no accessibility violations', async () => {
+    const { container } = render(<App />)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

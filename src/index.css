@@ -1,407 +1,95 @@
-/* CSS reset */
 @import 'modern-normalize';
-
-/* Import design tokens and theme system */
 @import './styles/tokens.css';
-@import './styles/themes.css';
 @import './styles/typography.css';
-@import './styles/utilities.css';
 @import './styles/print.css';
 
-#root {
-  max-width: 1280px;
-  text-align: center;
-}
-
-html {
-  box-sizing: border-box;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: inherit;
-}
-
-storybook-root,
 body {
-  -webkit-align-items: center;
-  -ms-flex-align: center;
-  align-items: center;
-  display: -webkit-flex;
-  display: flex;
   margin: 0;
-
   min-width: 320px;
-  overflow-x: hidden;
+  background: var(--night);
+  color: var(--text);
+}
 
-  background-color: var(--color-bg-primary);
-  color: var(--color-text-primary);
+p {
+  margin: 0;
+}
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-text-size-adjust: 100%;
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 a {
-  font-weight: 500;
-  color: var(--color-accent);
-  text-decoration: inherit;
+  color: var(--cyan);
+  text-decoration: none;
 }
 
-a:hover {
-  color: var(--color-accent-hover);
+:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
 }
 
-/* a[href]:not([class]) {
-  color: var(--accent-color);
-  text-decoration: underline;
-} */
-
-/* :empty {
-  display: none;
-} */
-
-br+br {
-  display: none;
+/* Headings take focus when a visitor jumps to a stop; they are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
-img {
-  display: block;
-  font-family: sans-serif;
-  font-weight: 300;
-  height: auto;
-  line-height: 2;
-  position: relative;
-  text-align: center;
-  width: 100%;
-}
-
-img::before {
-  content: "We're sorry, the image below is broken :(";
-  display: block;
-  margin-bottom: 10px;
-}
-
-img::after {
-  content: "\f1c5"" "attr(alt);
-  display: block;
-  font-size: 12px;
-}
-
-input,
-button,
-select,
-textarea {
-  font: inherit;
-}
-
-/* Container utility for content width management */
-.container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--space-md); /* 1rem side padding minimum */
-}
-
-.no-svg .icon-only::after {
-  content: attr(aria-label);
-}
-
-.l-box {
-  padding: 1em;
-}
-
-.l-box-lrg {
-  padding: 2em;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.is-center {
-  text-align: center;
-}
-
-/* Splash container setup */
-.splash-container {
-  z-index: 1;
-  width: 100vw;
-  /* 100% of viewport width */
-  min-height: calc(100vh - 10px);
-  /* Account for header and URL bar */
-  padding: 2em 1em;
-  /* Narrow padding on mobile */
-  position: relative;
-  display: flex;
-  justify-content: center;
+.cta,
+.ghost {
+  display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
-  /* Ensures padding is considered in width */
-}
-
-/* Center and size the inner content */
-.splash {
-  width: 100%;
-  max-width: 1200px;
-  padding: 1rem;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
   justify-content: center;
-  align-items: center;
-  text-transform: uppercase;
-  box-sizing: border-box;
-}
-
-.splash a img {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Main heading responsive styling */
-.splash-head {
-  font-size: 1.5rem;
-  /* Smaller base size */
-  font-weight: 100;
-  line-height: 1.2em;
-  color: var(--color-text-primary);
-  border: 3px solid var(--color-text-primary);
-  padding: var(--space-sm);
-  border-radius: var(--radius-sm);
-  margin-top: var(--space-md);
-  box-sizing: border-box;
-  width: 90%;
-  /* Ensure it scales down on small screens */
-  max-width: 600px;
-  /* Control max width */
-}
-
-/* Subheading responsive styling */
-.splash-subhead {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  line-height: 1.5em;
-  letter-spacing: 0.05em;
-  padding: var(--space-sm);
-  opacity: 0.9;
-  max-width: 800px;
-  text-align: center;
-}
-
-/* Larger screens styling */
-@media (min-width: 768px) {
-  .splash-head {
-    font-size: 2rem;
-  }
-
-  .splash-subhead {
-    font-size: 1.25rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .splash-head {
-    font-size: 2.5rem;
-  }
-
-  .splash-subhead {
-    font-size: 1.5rem;
-  }
-}
-
-/* Fixing issues with mobile devices where URL bars change height dynamically */
-@media (max-width: 600px) {
-  .splash-container {
-    min-height: calc(100vh - 50px);
-    /* Account for mobile browsers' dynamic UI bars */
-  }
-
-  .splash-head {
-    font-size: 1.2rem;
-    /* Smaller font on mobile */
-    width: 100%;
-    /* Make it flexible */
-  }
-
-  .splash-subhead {
-    font-size: 0.9rem;
-  }
-}
-
-/* About container styles */
-.about-container {
-  padding: 2em 1em;
-  /* Padding for main content */
-  max-width: 800px;
-  /* Max width for readability */
-  margin: auto;
-  /* Center align */
-}
-
-/* About section styles */
-.about-title {
-  font-size: var(--font-size-3xl);
-  /* Title size */
-  margin-bottom: var(--space-sm);
-  /* Space below title */
-  color: var(--color-text-primary);
-}
-
-.about-description {
-  font-size: var(--font-size-lg);
-  /* Description size */
-  line-height: 1.6em;
-  /* Line height for readability */
-  margin-bottom: var(--space-md);
-  /* Space between paragraphs */
-  color: var(--color-text-primary);
-}
-
-.content-wrapper {
-  /* These styles are required for the "scroll-over" effect */
-  position: absolute;
-  top: 87%;
-  width: 100%;
-  min-height: 12%;
-  z-index: -1;
-  /* background: white; */
-
-}
-
-/* We want to give the content area some more padding */
-.content {
-  padding: 1em 1em 3em;
-}
-
-/* This is the class used for the main content headers (<h2>) */
-.content-head {
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin: 2em 0 1em;
-}
-
-/* This is a modifier class used when the content-head is inside a ribbon */
-.content-head-ribbon {
-  color: var(--color-text-primary);
-}
-
-/* This is the class used for the content sub-headers (<h3>) */
-.content-subhead {
-  color: var(--color-accent);
-}
-
-.content-subhead i {
-  margin-right: 7px;
-}
-
-/* This is the class used for the dark-background areas. */
-.ribbon {
-  /* background: #2d3e50; */
-  color: #aaa;
-}
-
-/* This is the class used for the footer */
-.footer {
-  background: #111;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-}
-
-/* Typography handled by typography.css */
-label {
-  color: var(--color-text-primary);
-}
-
-button {
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-primary);
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 6px;
+  font: 600 1rem/1 var(--font-text);
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color var(--transition-fast);
 }
 
-button:hover {
-  border-color: var(--color-accent);
+.cta {
+  background: var(--amber);
+  color: var(--night);
 }
 
-button:disabled {
-  opacity: .5;
+.cta:hover {
+  background: #ffc571;
+}
+
+.cta:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ghost {
+  background: rgb(5 6 15 / 0.6);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
+.ghost:hover {
+  box-shadow: inset 0 0 0 1px var(--cyan);
+  color: var(--cyan);
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.film-cut {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: var(--night);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 180ms linear;
 }
 
-/* button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-} */
-
-button:focus:not(:focus-visible) {
-  outline: none
-}
-
-a:focus,
-button:focus,
-input:focus,
-select:focus,
-textarea:focus,
-button:focus-visible {
-  box-shadow: none;
-  outline: 2px solid var(--color-focus);
-  outline-offset: .05em;
-}
-
-/* Legacy color scheme media query removed - theme system handles this now */
-
-@media (min-width: 48em) {
-
-  /* Typography handled by typography.css */
-
-  /* We can align the menu header to the left, but float the
-  menu items to the right. */
-  .home-menu {
-    text-align: left;
-  }
-
-  .home-menu ul {
-    float: right;
-  }
-
-  /* We decrease the width of the .splash, since we have more width
-  to work with */
-  .splash {
-    bottom: 5%;
-    width: 50%;
-    height: 25%;
-  }
-
-  .splash-head {
-    font-size: 2.5rem;
-  }
-
-
-  /* We remove the border-separator assigned to .l-box-lrg */
-  .l-box-lrg {
-    border: none;
-  }
-
-}
-
-@media only screen and (max-width: 375px) {
-  .splash-subhead {
-    font-size: 0.75rem;
-  }
-}
-
-@media (min-width: 78em) {
-
-  /* We increase the header font size even more */
-  .splash-head {
-    font-size: 3rem;
-  }
+.film-cut[data-cutting='true'] {
+  opacity: 1;
 }

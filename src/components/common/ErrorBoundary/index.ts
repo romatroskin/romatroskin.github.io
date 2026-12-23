@@ -1,6 +1,5 @@
 export {
   ErrorBoundary,
-  WaveAnimationFallback,
   AppFallback,
 } from './ErrorBoundary';
 

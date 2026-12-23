@@ -23,7 +23,7 @@ interface TouchedFields {
 // Formspree form ID for contact submissions
 const FORMSPREE_FORM_ID = 'xwvqgrdl';
 
-export default function ContactSection() {
+export function ContactForm() {
   const [state, handleSubmit] = useForm(FORMSPREE_FORM_ID);
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<FormErrors>({ name: '', email: '', message: '' });
@@ -95,23 +95,18 @@ export default function ContactSection() {
   // Show success message after form submission
   if (state.succeeded) {
     return (
-      <section id="contact-section" aria-labelledby="contact-heading">
-        <div className="contact-container content-card">
+      <div className="contact">
           <div className="success-message" role="status" aria-live="polite">
             <h3>Thank you for reaching out!</h3>
             <p>We have received your message and will get back to you soon.</p>
           </div>
           <SocialLinks />
         </div>
-      </section>
     );
   }
 
   return (
-    <section id="contact-section" aria-labelledby="contact-heading">
-      <div className="contact-container content-card">
-        <h2 id="contact-heading" className="section-title">Get In Touch</h2>
-
+    <div className="contact">
         <form onSubmit={onSubmit} className="contact-form" noValidate>
           {/* Name field */}
           <div className="form-field">
@@ -195,15 +190,14 @@ export default function ContactSection() {
             type="submit"
             disabled={state.submitting}
             aria-busy={state.submitting}
-            className="cta-primary"
+            className="cta"
           >
-            {state.submitting ? 'Sending...' : 'Send Message'}
+            {state.submitting ? 'Sending...' : 'Send message'}
           </button>
         </form>
 
         <SocialLinks />
       </div>
-    </section>
   );
 }
 

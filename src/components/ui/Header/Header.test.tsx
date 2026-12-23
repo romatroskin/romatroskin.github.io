@@ -1,53 +1,60 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { axe } from 'vitest-axe';
-import Header from './Header';
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { axe } from 'vitest-axe'
+import Header from './Header'
 
+const setup = (activeStop: 'city' | 'engine' = 'city') => {
+  const onNavigate = vi.fn()
+  const view = render(<Header onNavigate={onNavigate} activeStop={activeStop} />)
+  return { onNavigate, ...view }
+}
+
+// The menu button is hidden by CSS at jsdom's desktop width, so it is found by label.
 describe('Header', () => {
-  it('renders without crashing', () => {
-    render(<Header />);
-  });
+  it.each([
+    ['What we build', 'storefront'],
+    ['How it works', 'engine'],
+    ['Contact', 'contact'],
+    ['Start a project', 'contact'],
+    ['Puff Puff Dev home', 'city'],
+  ])('%s goes to %s', async (name, stop) => {
+    const { onNavigate } = setup()
+    const link = screen.getByRole('link', { name })
+    expect(link).toHaveAttribute('href', `#${stop}`)
+    await userEvent.click(link)
+    expect(onNavigate).toHaveBeenCalledWith(stop)
+  })
 
-  it('renders as a banner landmark', () => {
-    render(<Header />);
-    expect(screen.getByRole('banner')).toBeInTheDocument();
-  });
+  it('marks the current stop', () => {
+    setup('engine')
+    expect(screen.getByRole('link', { name: 'How it works' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('link', { name: 'Contact' })).not.toHaveAttribute('aria-current')
+  })
 
-  it('renders navigation element', () => {
-    render(<Header />);
-    expect(screen.getByRole('navigation')).toBeInTheDocument();
-  });
+  it('opens the mobile menu, keeps focus inside and closes on Escape', async () => {
+    setup()
+    const user = userEvent.setup()
+    await user.click(screen.getByLabelText('Open menu'))
+    const menu = screen.getByRole('dialog')
+    expect(within(menu).getByRole('button', { name: 'Close menu' })).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(menu).toContainElement(document.activeElement as HTMLElement)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Open menu')).toHaveFocus()
+  })
 
-  it('renders navigation links', () => {
-    render(<Header />);
-    expect(screen.getByText('Home')).toBeInTheDocument();
-    expect(screen.getByText('About')).toBeInTheDocument();
-    expect(screen.getByText('Services')).toBeInTheDocument();
-    expect(screen.getByText('Contact')).toBeInTheDocument();
-  });
+  it('navigates from the mobile menu', async () => {
+    const { onNavigate } = setup()
+    await userEvent.click(screen.getByLabelText('Open menu'))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'How it works' }))
+    await waitFor(() => expect(onNavigate).toHaveBeenCalledWith('engine'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
 
-  it('renders logo link with aria-label', () => {
-    render(<Header />);
-    expect(screen.getByLabelText('Puff Puff Dev Home')).toBeInTheDocument();
-  });
-
-  it('marks Home as active link', () => {
-    render(<Header />);
-    const homeLink = screen.getByText('Home');
-    // Check that the Home link has the active class applied
-    expect(homeLink).toBeInTheDocument();
-  });
-
-  describe('Accessibility', () => {
-    it('has no accessibility violations', async () => {
-      const { container } = render(<Header />);
-      const results = await axe(container);
-      expect(results).toHaveNoViolations();
-    });
-
-    it('has navigation landmark', () => {
-      render(<Header />);
-      expect(screen.getByRole('navigation')).toBeInTheDocument();
-    });
-  });
-});
+  it('has no accessibility violations', async () => {
+    const { container } = setup()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

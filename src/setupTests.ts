@@ -3,10 +3,6 @@ import { cleanup } from '@testing-library/react'
 import * as matchers from '@testing-library/jest-dom/matchers'
 import * as axeMatchers from 'vitest-axe/matchers'
 import 'vitest-axe/extend-expect'
-import { Globals } from '@react-spring/web'
-
-// Skip React Spring animations in tests to prevent timeouts and flaky tests
-Globals.assign({ skipAnimation: true })
 
 // Extend Vitest's expect with jest-dom matchers and vitest-axe matchers
 expect.extend(matchers)
@@ -24,11 +20,11 @@ global.ResizeObserver = class ResizeObserver {
   disconnect() {}
 }
 
-// Mock matchMedia for test environment (used by theme detection)
+// Mock matchMedia for test environment
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
-    matches: query === '(prefers-color-scheme: dark)',
+    matches: false,
     media: query,
     onchange: null,
     addListener: () => {},
@@ -38,3 +34,6 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => true,
   }),
 })
+
+// jsdom has no layout, so scrolling is a no-op
+window.scrollTo = () => {}

@@ -7,7 +7,6 @@
 export { ErrorBoundary } from 'react-error-boundary';
 
 // Export custom fallback components
-export { WaveAnimationFallback } from './WaveAnimationFallback';
 export { AppFallback } from './AppFallback';
 
 // Export types for consumers

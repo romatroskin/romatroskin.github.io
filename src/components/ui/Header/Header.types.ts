@@ -1,13 +1,12 @@
+import type { StopId } from '@/film/stops'
+
 export interface NavItem {
-  label: string;
-  page: number;
-  isExternal?: boolean;
-  href?: string;
+  label: string
+  stop: StopId
 }
 
 export const navItems: NavItem[] = [
-  { label: "Home", page: 0 },
-  { label: "Services", page: 1 },
-  { label: "About", page: 2 },
-  { label: "Contact", page: 3 },
-];
+  { label: 'What we build', stop: 'storefront' },
+  { label: 'How it works', stop: 'engine' },
+  { label: 'Contact', stop: 'contact' },
+]

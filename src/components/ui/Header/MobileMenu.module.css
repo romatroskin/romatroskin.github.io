@@ -1,104 +1,52 @@
 .overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 9998;
-  animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  inset: 0;
+  z-index: 20;
+  background: rgb(5 6 15 / 0.7);
 }
 
 .menu {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 280px;
-  max-width: 80vw;
-  height: 100vh;
-  background: var(--color-bg-secondary);
-  padding: 80px 24px 24px;
-  z-index: 9999;
-  animation: slideIn 0.3s ease-out;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(300px, 84vw);
+  padding: 5rem 1.5rem 1.5rem;
+  background: var(--panel);
+  animation: slide 0.25s ease-out;
 }
 
-@keyframes slideIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay,
   .menu {
     animation: none;
   }
 }
 
-.closeButton {
+.close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 0.9rem;
+  right: 1rem;
   width: 44px;
   height: 44px;
-  background: transparent;
-  border: none;
-  color: var(--color-text-primary);
-  font-size: 28px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 1.8rem;
   cursor: pointer;
+}
+
+.menu a {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 4px;
+  min-height: 56px;
+  color: var(--text);
+  font-size: 1.2rem;
 }
 
-.closeButton:hover {
-  background: var(--color-border);
-}
-
-.closeButton:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.navList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  margin-top: 20px;
-}
-
-.navItem {
-  margin-bottom: 8px;
-}
-
-.navLink {
-  display: block;
-  padding: 16px;
-  color: var(--color-text-primary);
-  text-decoration: none;
-  font-size: 18px;
-  border-radius: 8px;
-  transition: background-color var(--transition-fast);
-}
-
-.navLink:hover {
-  background: var(--color-border);
-}
-
-.navLink:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.navLinkActive {
-  background: rgba(83, 91, 242, 0.3);
-  border-left: 3px solid var(--color-accent);
+.menu a[aria-current] {
+  color: var(--cyan);
 }
