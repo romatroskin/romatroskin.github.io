@@ -231,7 +231,7 @@ describe('ContactStop', () => {
 
       render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      expect(screen.getAllByRole('link')).toHaveLength(2);
+      for (const name of [/github/i, /linkedin/i, /instagram/i, /threads/i]) expect(screen.getByRole('link', { name })).toBeInTheDocument();
     });
   });
 

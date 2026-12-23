@@ -5,6 +5,12 @@ import { test } from 'node:test'
 
 const html = readFileSync('dist/index.html', 'utf8')
 const text = html.replace(/&#x27;/g, "'")
+const PROFILES = [
+  'https://github.com/puffpuffdev',
+  'https://linkedin.com/company/puffpuffdev',
+  'https://www.instagram.com/puffpuff.dev',
+  'https://www.threads.com/@puffpuff.dev',
+]
 
 test('all copy is readable without JavaScript', () => {
   for (const heading of [
@@ -19,15 +25,14 @@ test('all copy is readable without JavaScript', () => {
 
 test('contact works without JavaScript', () => {
   assert.match(html, /<form[^>]+action="https:\/\/formspree\.io\/f\/xwvqgrdl"/)
-  assert.ok(html.includes('https://github.com/puffpuffdev'))
-  assert.ok(html.includes('https://linkedin.com/company/puffpuffdev'))
+  for (const profile of PROFILES) assert.ok(html.includes(`<a href="${profile}"`), profile)
 })
 
 test('metadata describes the new business', () => {
   assert.match(html, /<title>Puff Puff Dev \| Websites, web apps and mobile apps for business<\/title>/)
   assert.doesNotMatch(html, /Turning your ideas into polished software|data-theme/)
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
-  assert.deepEqual(schema.sameAs, ['https://github.com/puffpuffdev', 'https://linkedin.com/company/puffpuffdev'])
+  assert.deepEqual(schema.sameAs, PROFILES)
 })
 
 test('publishes only what visitors need', () => {
