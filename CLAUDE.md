@@ -11,9 +11,10 @@ npm test -- --run          # Unit and accessibility tests
 npm run lint               # ESLint
 npm run build              # Type check, build and prerender into dist/
 npm run test:dist          # Check the built files
+npm run test:live          # Check the live site (SITE=https://... for another copy)
 ```
 
-Any push to `main` deploys the live site.
+Publishing and going back are described in `docs/launch.md`. Pushing to `main` only runs the checks.
 
 ## Architecture
 

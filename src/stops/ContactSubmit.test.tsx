@@ -39,6 +39,20 @@ describe('sending the form', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Thank you')
   })
 
+  it('sends a spam trap that people never see and that stays empty', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ next: '/thanks' }), { status: 200 }))
+    const trap = document.querySelector<HTMLInputElement>('input[name="_gotcha"]')!
+    expect(trap.closest('[hidden]')).not.toBeNull()
+    expect(trap.tabIndex).toBe(-1)
+    await fillAndSend()
+    await screen.findByRole('status')
+    expect((fetchMock.mock.calls[0][1].body as FormData).get('_gotcha')).toBe('')
+  })
+
+  it('says beside the form who receives the details', () => {
+    expect(screen.getByRole('link', { name: /Formspree/ })).toHaveAttribute('href', expect.stringContaining('formspree.io'))
+  })
+
   it('stays put while someone is typing', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo')
     await userEvent.type(screen.getByLabelText(/name/i), 'Ada')

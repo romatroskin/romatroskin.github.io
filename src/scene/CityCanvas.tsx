@@ -5,6 +5,7 @@ import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
 import { stopIndex } from '@/film/stops'
 import { CameraRig } from './CameraRig'
+import { isMeasuring } from '@/experience/measuring'
 import { FrameWatch, nextQuality, qualityAt } from './quality'
 import { ControlRoom } from './set/ControlRoom'
 import { Effects } from './set/Effects'
@@ -82,7 +83,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}
-      {location.search.includes('fps') && <FpsMeter label={`${experience} level ${level}`} />}
+      {isMeasuring() && <FpsMeter label={`${experience} level ${level}`} />}
       <QualityWatch onReading={(fps) => setLevel((now) => nextQuality(now, fps, experience))} />
       <Lifecycle onReady={onReady} onLost={onLost} />
     </Canvas>

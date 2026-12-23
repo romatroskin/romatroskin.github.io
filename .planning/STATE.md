@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Visitors experience a polished, professional site that demonstrates technical craft through smooth animations while clearly communicating Puff Puff Dev's services and value proposition.
-**Current focus:** Planning next milestone
+**Current focus:** Launching the neon city redesign (branch `redesign/neon-city`)
 
 ## Current Position
 
@@ -54,14 +54,10 @@ Decisions are logged in PROJECT.md Key Decisions table.
 
 ### Pending Todos
 
-- Major dependency updates for v1.2+: React 19, Vite 7, @react-spring v10
+- React 19, together with React Three Fiber 9
 - Portfolio case studies section
 
 ### Blockers/Concerns
-
-**Security:**
-- 2 moderate dev-only vulnerabilities in esbuild (affects dev server, not production)
-- Requires Vite 7 upgrade to resolve (plan for v2.0)
 
 **Human verification pending (from v1.1):**
 - Social media previews (Facebook, Twitter)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { detectEnvironment, type Experience } from './chooseExperience'
+import { isMeasuring } from './measuring'
 
 interface DiagnosticsProps {
   experience: Experience
@@ -8,11 +9,11 @@ interface DiagnosticsProps {
   failures: string[]
 }
 
-/** With ?fps in the address, says which version is running and why. For testing on real devices. */
+/** With ?fps in the address, says which version is running and why. */
 export function Diagnostics({ experience, live, failures }: DiagnosticsProps) {
   const [environment, setEnvironment] = useState('')
   useEffect(() => {
-    if (location.search.includes('fps')) setEnvironment(JSON.stringify(detectEnvironment()).replace(/["{}]/g, ''))
+    if (isMeasuring()) setEnvironment(JSON.stringify(detectEnvironment()).replace(/["{}]/g, ''))
   }, [])
   if (!environment) return null
   return createPortal(

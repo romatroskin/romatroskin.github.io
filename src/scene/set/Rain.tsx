@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, MathUtils, ShaderMaterial, Vector3 } from 'three'
 import { CLOUD_BASE, HERO, seeded } from '../cityPlan'
@@ -26,6 +26,7 @@ export function Rain({ count }: { count: number }) {
     g.setAttribute('end', new BufferAttribute(ends, 1))
     return g
   }, [count])
+  useEffect(() => () => geometry.dispose(), [geometry])
 
   const material = useMemo(
     () =>

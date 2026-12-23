@@ -45,7 +45,8 @@ test('search engines are given the home page and nothing else', () => {
 test('security headers allow only what the page uses', () => {
   const headers = readFileSync('dist/_headers', 'utf8')
   assert.match(headers, /script-src 'self';/)
-  assert.match(headers, /form-action 'self' https:\/\/formspree\.io;/)
+  assert.match(headers, /img-src 'self';/)
+  assert.match(headers, /form-action https:\/\/formspree\.io;/)
   assert.match(headers, /frame-ancestors 'none'/)
   // Anything inline would be blocked by that policy.
   assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))|<style|\sstyle="|\son\w+="/)

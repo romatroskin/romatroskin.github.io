@@ -68,6 +68,20 @@
   color: var(--error);
 }
 
+.privacy {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.privacy a {
+  /* A 44px target without spreading the lines apart. */
+  display: inline-block;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+  color: var(--text);
+  text-decoration: underline;
+}
+
 .success h3 {
   font-size: 1.5rem;
 }

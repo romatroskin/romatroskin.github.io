@@ -109,6 +109,11 @@ export function ContactForm() {
   return (
     <div className={styles.contact}>
         <form action={`https://formspree.io/f/${FORMSPREE_FORM_ID}`} method="POST" onSubmit={onSubmit} className={styles.form} noValidate>
+          {/* People never see this field. Formspree drops messages that fill it in. */}
+          <div hidden>
+            <input name="_gotcha" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          </div>
+
           {/* Name field */}
           <div className={styles.field}>
             <label htmlFor="contact-name">
@@ -186,7 +191,6 @@ export function ContactForm() {
             <ValidationError prefix="Message" field="message" errors={state.errors} />
           </div>
 
-          {/* Submit button */}
           {state.errors && !state.submitting && (
             <p className={styles.failed} role="alert">
               Your message was not sent. It is still here, so please try again.
@@ -200,6 +204,10 @@ export function ContactForm() {
           >
             {state.submitting ? 'Sending...' : 'Send message'}
           </button>
+          <p className={styles.privacy}>
+            We use your details only to answer you. The form is delivered by{' '}
+            <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree</a>.
+          </p>
         </form>
 
         <SocialLinks />

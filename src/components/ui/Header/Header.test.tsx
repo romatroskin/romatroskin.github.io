@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import Header from './Header'
@@ -50,6 +50,17 @@ describe('Header', () => {
     await userEvent.click(screen.getByLabelText('Open menu'))
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'How it works' }))
     await waitFor(() => expect(onNavigate).toHaveBeenCalledWith('engine'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes the mobile menu when the window becomes wide enough for the full one', async () => {
+    setup()
+    await userEvent.click(screen.getByLabelText('Open menu'))
+    window.innerWidth = 700
+    fireEvent(window, new Event('resize'))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    window.innerWidth = 1200
+    fireEvent(window, new Event('resize'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 

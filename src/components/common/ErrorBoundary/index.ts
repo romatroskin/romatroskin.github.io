@@ -1,6 +1,2 @@
-export {
-  ErrorBoundary,
-  AppFallback,
-} from './ErrorBoundary';
-
-export type { FallbackProps } from './ErrorBoundary';
+export { ErrorBoundary } from 'react-error-boundary'
+export { AppFallback } from './AppFallback'

@@ -1,7 +1,10 @@
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { stopLink } from '@/film/stopLink'
 import type { StopId } from '@/film/stops'
 import { navItems } from './Header.types'
 import styles from './MobileMenu.module.css'
+
+const WIDE = 900 // the full menu takes over here
 
 interface MobileMenuProps {
   isOpen: boolean
@@ -24,6 +27,13 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMe
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const onResize = () => { if (window.innerWidth >= WIDE) onClose() }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -36,8 +46,7 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMe
     ;(event.shiftKey ? items[items.length - 1] : items[0]).focus()
   }
 
-  const go = (stop: StopId) => (event: MouseEvent) => {
-    event.preventDefault()
+  const go = (stop: StopId) => {
     onClose()
     // Wait for the scroll lock to lift, or iOS ignores the scroll.
     setTimeout(() => onNavigate(stop), 50)
@@ -60,7 +69,7 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMe
         <ul>
           {navItems.map(({ label, stop }) => (
             <li key={stop}>
-              <a href={`#${stop}`} onClick={go(stop)} aria-current={activeStop === stop || undefined}>
+              <a {...stopLink(stop, go)} aria-current={activeStop === stop || undefined}>
                 {label}
               </a>
             </li>

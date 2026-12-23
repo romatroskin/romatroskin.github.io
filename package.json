@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:dist": "node --test scripts/dist.check.mjs"
+    "test:dist": "node --test scripts/dist.check.mjs",
+    "test:live": "node --test scripts/live.check.mjs"
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",

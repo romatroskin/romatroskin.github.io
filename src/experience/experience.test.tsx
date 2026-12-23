@@ -131,6 +131,23 @@ describe('Backdrop', () => {
     await waitFor(() => expect(scene.started).toBe(2), { timeout: 3000 })
   })
 
+  it('forgives old failures once the scene has run well for a while', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const { scene, load } = breakable()
+      render(<Page load={load} />)
+      for (let i = 1; i <= 6; i++) {
+        await waitFor(() => expect(scene.started).toBe(i), { timeout: 3000 })
+        await act(() => vi.advanceTimersByTimeAsync(31_000))
+        expect(scene.started).toBe(i) // forgiving must not restart it
+        act(() => scene.lose())
+      }
+      await waitFor(() => expect(scene.started).toBe(7), { timeout: 3000 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('stays on the still, with the order, after repeated failures', async () => {
     const { scene, load } = breakable()
     render(<Page load={load} />)

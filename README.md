@@ -1,6 +1,6 @@
 # Puff Puff Dev
 
-![Build Status](https://github.com/romatroskin/romatroskin.github.io/actions/workflows/deploy.yml/badge.svg)
+![Build Status](https://github.com/romatroskin/romatroskin.github.io/actions/workflows/check.yml/badge.svg)
 
 The website of Puff Puff Dev: websites, web apps and mobile apps for business.
 
@@ -22,6 +22,7 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm run build` | Type check, build, then write the rendered page into `dist/index.html` |
 | `npm run test:dist` | Checks the built files (run after a build) |
+| `npm run test:live` | Checks the live site and its email records; `SITE=https://...` checks another copy |
 | `npm run preview` | Serves the build |
 
 Add `?fps` to the address to see the frame rate, the version running and any 3D failures.
@@ -46,6 +47,10 @@ Visitors get one of three versions:
 If frames drop, quality steps down by itself (`src/scene/quality.ts`).
 
 The words on the page live in `src/film/stops.ts`. After changing the look of the city, remake `public/stills` and `public/og-image.png`.
+
+## Publishing
+
+See [docs/launch.md](docs/launch.md).
 
 ## Licence
 

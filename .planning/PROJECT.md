@@ -96,13 +96,12 @@ Content:
 - [ ] Technology tags on project cards
 - [ ] Project screenshots or mockups
 
-**v2.0 — Tech Stack Upgrade** (Future)
+**Tech Stack Upgrade** (Future)
 
 Infrastructure:
 - [ ] React 19 migration
-- [ ] Vite 7 upgrade
-- [ ] @react-spring v10 migration
-- [ ] Node.js LTS upgrade
+- [x] Vite 7 upgrade
+- [x] Node.js LTS upgrade
 
 ### Out of Scope
 
@@ -116,6 +115,8 @@ Infrastructure:
 - Booking/Calendly widget — adds complexity, not needed for v1.x
 
 ## Context
+
+The notes from here on describe the earlier wave-themed site. For the current one see `README.md` and `CLAUDE.md`.
 
 **Current State (v1.1 shipped):**
 - 5,889 lines of TypeScript/CSS

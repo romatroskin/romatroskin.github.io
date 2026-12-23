@@ -367,12 +367,21 @@
 
 @media (min-width: 900px) {
   /* Taller, so they stay comfortable when the scene scales the screen down. */
-  .demo button { min-height: 54px; }
+  .demo button,
+  .demo .place { min-height: 58px; }
   .shop { height: 460px; }
   .dashboard { height: 500px; }
-  .dashboard button { min-height: 58px; }
+  .dashboard button { min-height: 68px; }
   .phone { height: 640px; }
   .panels { grid-template-columns: 1.1fr 1fr; }
+}
+
+/* Windows too small to pin the phone onto its 3D screen: keep it on the page. */
+@media (min-width: 900px) and (max-height: 639px), (min-width: 900px) and (max-width: 1099px) and (max-height: 760px) {
+  .phone {
+    height: calc(100svh - 7.5rem);
+    min-height: 0;
+  }
 }
 
 @media (max-width: 560px) {

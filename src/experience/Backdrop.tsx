@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useFilm } from '@/film/FilmContext'
 import type { Experience } from './chooseExperience'
 import { Diagnostics } from './Diagnostics'
 import { useExperience } from './ExperienceContext'
+import { loadCity } from './loadCity'
 import styles from './Backdrop.module.css'
 
 export interface SceneProps {
@@ -13,9 +14,9 @@ export interface SceneProps {
 }
 
 type LoadScene = () => Promise<{ default: ComponentType<SceneProps> }>
-const loadCity: LoadScene = () => import('@/scene/CityCanvas')
 
 const MAX_RETRIES = 3
+const SETTLED = 30_000 // running this long means earlier failures no longer count
 
 /** Runs once the page is visible and has painted, so the scene never delays the text. */
 function whenReady(run: () => void, delay: number) {
@@ -43,6 +44,7 @@ export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
   if (!live && stillStop !== activeStop) setStillStop(activeStop)
   const moving = experience !== 'still'
   const attempt = failures.length
+  const forgiven = useRef(0)
 
   // Phones take graphics memory back from background pages, so one failure is not the end.
   const fail = useCallback(
@@ -57,7 +59,7 @@ export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
 
   useEffect(() => {
     if (!moving) return
-    if (attempt > MAX_RETRIES) return giveUp()
+    if (attempt - forgiven.current > MAX_RETRIES) return giveUp()
     let current = true
     const cancel = whenReady(() => {
       load().then(
@@ -70,6 +72,12 @@ export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
       cancel()
     }
   }, [moving, load, giveUp, fail, attempt])
+
+  useEffect(() => {
+    if (!live) return
+    const timer = setTimeout(() => { forgiven.current = attempt }, SETTLED)
+    return () => clearTimeout(timer)
+  }, [live, attempt])
 
   return (
     <div className={styles.backdrop} aria-hidden="true" data-testid="backdrop" data-backdrop data-live={live}>
