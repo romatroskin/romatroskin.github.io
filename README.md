@@ -50,7 +50,7 @@ The words on the page live in `src/film/stops.ts`. After changing the look of th
 
 ## Publishing
 
-See [docs/launch.md](docs/launch.md).
+Pushing to `main` publishes to [puffpuff.dev](https://puffpuff.dev) once the checks pass. Setup and going back: [docs/launch.md](docs/launch.md).
 
 ## Licence
 

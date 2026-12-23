@@ -14,7 +14,7 @@ npm run test:dist          # Check the built files
 npm run test:live          # Check the live site (SITE=https://... for another copy)
 ```
 
-Publishing and going back are described in `docs/launch.md`. Pushing to `main` only runs the checks.
+Publishing and going back are described in `docs/launch.md`. Pushing to `main` publishes to puffpuff.dev once the checks pass.
 
 ## Architecture
 

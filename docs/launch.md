@@ -2,19 +2,33 @@
 
 The site is static files served by a Cloudflare Worker named `puffpuff-dev` (`wrangler.jsonc`). GitHub Pages stays available as the fallback.
 
-## Before
+Launched on 23 December 2026.
 
-- [ ] The owner has approved the preview.
-- [ ] `npm ci --legacy-peer-deps && npm run lint && npm test -- --run && npm run build && npm run test:dist`
-- [ ] Cloudflare > SSL/TLS > Edge Certificates shows an active certificate for `puffpuff.dev` and `*.puffpuff.dev`. Without it visitors get a security warning.
+## Publishing
 
-## Switch
+Push to `main`. Cloudflare installs, lints, tests, builds and checks the site, then publishes it. If a step fails, the live site stays as it was. Other branches are not published.
 
-1. `npx wrangler@4 deploy`, then check the `workers.dev` address it prints: `SITE=https://... npm run test:live`.
-2. Merge the branch into `main`. This no longer publishes to GitHub Pages, so the old site stays there.
-3. Cloudflare > Rules > Redirect Rules: `www.puffpuff.dev` to `https://puffpuff.dev`, 301, keeping path and query.
-4. Workers > `puffpuff-dev` > Domains & Routes: add the route `puffpuff.dev/*`.
-5. DNS > Records: turn the proxy on (orange cloud) for these 9 records, and only these. Their values do not change.
+Wait a minute before running `npm run test:live`: new files take that long to reach every Cloudflare server, and some answer 404 until then.
+
+The settings are in Cloudflare > Workers > `puffpuff-dev` > Settings > Builds:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm ci --legacy-peer-deps && npm run lint && npm test -- --run && npm run build && npm run test:dist` |
+| Deploy command | `npx -y wrangler@4 deploy` |
+| Variable | `SKIP_DEPENDENCY_INSTALL` = `1`, because the install needs `--legacy-peer-deps` |
+| Preview builds | Off |
+
+To publish by hand: `npm run build && npx wrangler@4 deploy`. Always build first, so nothing stray in `dist` is published.
+
+To undo a bad release: Workers > `puffpuff-dev` > Deployments, and roll back to the previous version.
+
+## How the domain is connected
+
+1. SSL/TLS > Edge Certificates: an active certificate for `puffpuff.dev` and `*.puffpuff.dev`, and Always Use HTTPS on.
+2. Rules > Redirect Rules: `http*://www.puffpuff.dev/*` to `https://puffpuff.dev/${2}`, 301.
+3. Workers Routes: `puffpuff.dev/*` runs `puffpuff-dev`.
+4. DNS > Records: the proxy (orange cloud) is on for these 9 records, and only these.
 
    | Type | Name | Value |
    |---|---|---|
@@ -22,20 +36,14 @@ The site is static files served by a Cloudflare Worker named `puffpuff-dev` (`wr
    | AAAA | `puffpuff.dev` | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
    | CNAME | `www` | romatroskin.github.io |
 
-6. `npm run test:live`. It covers the page, headers, 404s, redirects and email records.
-7. The owner sends one real message through the contact form.
-
-## Going back
+## Going back to the old site
 
 Turn the proxy off for the same 9 records. Visitors return to the old site on GitHub Pages within minutes. Nothing else needs undoing.
 
 Running the "Deploy to GitHub Pages" workflow by hand replaces the old site there with the current `main`.
 
-## After
+## Still to do
 
-- [ ] Delete the preview project `puffpuff-dev-preview`.
 - [ ] Google Search Console: add `puffpuff.dev` as a domain and submit `https://puffpuff.dev/sitemap.xml`.
 - [ ] Try the share card in a LinkedIn post preview.
-- [ ] Formspree: allow only `puffpuff.dev` and turn on spam filtering.
 - [ ] Cloudflare: turn on uptime alerts. Web Analytics adds a script, so `public/_headers` must allow it first.
-- [ ] Workers > Settings > Build: connect the GitHub repository so `main` publishes by itself.
