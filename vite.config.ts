@@ -2,25 +2,50 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
-// Plain HTML pages with styles and no scripts. The home page is an app.
-const PAGES = ['kumo-ramen', 'websites-and-online-shops', 'custom-web-apps', 'mobile-apps', 'custom-ordering-apps']
+const PAIRS = JSON.parse(readFileSync('src/work/pages.json', 'utf8')) as [english: string, spanish: string][]
 
-/** Fills %head%, %top%, %steps% and %links% in those pages from src/work/parts. */
+/**
+ * The home page is an app. The others are plain HTML with styles and no scripts.
+ * Fills %head%, %top%, %steps% and %links% in them from src/work/parts, and tells Google which page is the other language's version.
+ */
 const sharedParts = {
   name: 'shared-parts',
   transformIndexHtml: {
     order: 'pre' as const,
-    handler: (html: string) =>
-      html.replace(/%(head|top|steps|links)%/g, (_, part) => readFileSync(`src/work/parts/${part}.html`, 'utf8').trimEnd()),
+    handler: (html: string) => {
+      const pair = PAIRS.find((addresses) => addresses.some((address) => html.includes(`<link rel="canonical" href="https://puffpuff.dev${address}" />`)))
+      if (!pair) return html
+      const [english, spanish] = pair
+      const inSpanish = html.includes('<html lang="es">')
+      const part = (name: string) => {
+        const own = `src/work/parts/es/${name}.html`
+        return readFileSync(inSpanish && existsSync(own) ? own : `src/work/parts/${name}.html`, 'utf8').trimEnd()
+      }
+      const alternates = [['en', english], ['es', spanish], ['x-default', english]]
+        .map(([language, address]) => `<link rel="alternate" hreflang="${language}" href="https://puffpuff.dev${address}" />`)
+        .join('\n    ')
+      return html
+        .replace(/%(head|top|steps|links)%/g, (_, name) => part(name))
+        .replace('%alternates%', alternates)
+        .replace(
+          '%language%',
+          inSpanish
+            ? `<a class="language" href="${english}" hreflang="en" lang="en">English</a>`
+            : `<a class="language" href="${spanish}" hreflang="es" lang="es">Español</a>`,
+        )
+    },
   },
 }
+
+/** /es/ is es/index.html and /mobile-apps is mobile-apps.html. */
+const file = (address: string) => (address.endsWith('/') ? `${address}index` : address).slice(1) + '.html'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ isSsrBuild }) => ({
   publicDir: isSsrBuild ? false : 'public',
-  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', ...PAGES.map((name) => `${name}.html`)] } },
+  build: isSsrBuild ? {} : { rollupOptions: { input: PAIRS.flat().map(file) } },
   plugins: [
     react(),
     tsconfigPaths(),

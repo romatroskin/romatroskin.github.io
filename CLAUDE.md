@@ -26,7 +26,7 @@ One page for Puff Puff Dev: websites, web apps and mobile apps for business. Rea
 - `src/experience`: picks `still`, `lite` or `full`. `Backdrop` lazy-loads the scene, retries after a failure, and falls back to `public/stills`.
 - `src/scene`: `cityPlan.ts` places everything, `cameraPath.ts` moves the camera, `set/` draws it, `quality.ts` sets and lowers quality.
 
-The other `*.html` files in the root are plain pages without scripts, styled by `src/work/work.css`. `vite.config.ts` lists them and fills in shared parts from `src/work/parts`. A new page also goes in `public/sitemap.xml` and in `scripts/dist.check.mjs`. `kumo-ramen.html` is about our own demo app at ramen.puffpuff.dev: measure again before changing its figures. The owner approved the prices on those pages, so ask before changing them. Use US English.
+The other `*.html` files in the root, and their Spanish versions in `es/`, are plain pages without scripts, styled by `src/work/work.css`. `src/work/pages.json` pairs each English address with its Spanish one; the build, the checks and the links between languages all read it. `vite.config.ts` fills in shared parts from `src/work/parts`. A new page goes in `pages.json` and in `public/sitemap.xml`. Change both languages together, and write prices in Spanish with "USD". `kumo-ramen.html` is about our own demo app at ramen.puffpuff.dev: measure again before changing its figures. The owner approved the prices on those pages, so ask before changing them. Use US English.
 
 The HTML is prerendered (`scripts/prerender.mjs`), so components must render without `window` and match on hydration.
 

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Puff Puff Dev | Sitios web, aplicaciones y apps para negocios</title>
+    <meta name="description" content="Diseñamos, construimos y lanzamos sitios web, aplicaciones web y apps móviles para negocios. Te respondemos en español." />
+    <link rel="canonical" href="https://puffpuff.dev/es/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://puffpuff.dev/es/" />
+    <meta property="og:title" content="Puff Puff Dev | Sitios web, aplicaciones y apps para negocios" />
+    <meta property="og:description" content="Diseñamos, construimos y lanzamos sitios web, aplicaciones web y apps móviles para negocios. Te respondemos en español." />
+    <meta property="og:image" content="https://puffpuff.dev/og-image.png" />
+    <meta property="og:image:alt" content="Una ciudad de neón de noche con el texto: We build the software your business runs on." />
+    %head%
+  </head>
+  <body>
+    %top%
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Hacemos el software que mueve tu negocio.</h1>
+          <p>Sitios web, aplicaciones web y apps móviles, diseñados, construidos y lanzados por un solo equipo. Te respondemos en español.</p>
+          <p class="actions">
+            <a class="cta" href="#contacto">Empieza un proyecto</a>
+            <a class="ghost" href="/es/kumo-ramen">Ver una app que hicimos</a>
+          </p>
+        </div>
+        <div class="hero-stage">
+          <img class="screen" src="/work/kumo-kitchen.webp" alt="La pantalla de cocina, con un pedido nuevo, uno en preparación y uno listo." width="1632" height="960" />
+          <img class="phone" src="/work/kumo-order.webp" alt="El menú en un celular, con dos platos en el carrito." width="780" height="1560" />
+        </div>
+      </section>
+
+      <section>
+        <h2>Lo que hacemos.</h2>
+        <ul class="offers">
+          <li>
+            <h3><a href="/es/sitios-web-y-tiendas-en-linea">Sitios web y tiendas en línea</a></h3>
+            <p>Páginas rápidas que explican lo que haces y facilitan comprar, reservar o llamar. Desde $1,500 USD.</p>
+          </li>
+          <li>
+            <h3><a href="/es/aplicaciones-web-a-la-medida">Aplicaciones web a la medida</a></h3>
+            <p>Reservas, pedidos, portales y tableros, hechos según la forma en que ya trabajas. Desde $5,000 USD.</p>
+          </li>
+          <li>
+            <h3><a href="/es/aplicaciones-moviles">Aplicaciones móviles</a></h3>
+            <p>Una sola app para iPhone y Android, para tus clientes o para tu equipo. Desde $8,000 USD.</p>
+          </li>
+          <li>
+            <h3><a href="/es/aplicaciones-de-pedidos">Aplicaciones de pedidos</a></h3>
+            <p>Tu cliente pide desde el celular y tu equipo lo ve al instante. Desde $5,000 USD.</p>
+          </li>
+        </ul>
+      </section>
+
+      %steps%
+
+      <section class="split" id="contacto">
+        <div>
+          <h2>Hagamos tu proyecto.</h2>
+          <p>Cuéntanos qué necesita tu negocio. Lo leemos y te respondemos en español.</p>
+        </div>
+        <form class="contact" action="https://formspree.io/f/xwvqgrdl" method="POST">
+          <!-- People never see this field. Formspree drops messages that fill it in. -->
+          <div hidden>
+            <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          </div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="name" type="text" autocomplete="name" minlength="2" required />
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" name="email" type="email" autocomplete="email" required />
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="message" rows="5" minlength="10" required></textarea>
+          <button class="cta" type="submit">Enviar mensaje</button>
+          <p class="small">Usamos tus datos solo para responderte. El formulario lo entrega <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree</a>.</p>
+        </form>
+      </section>
+    </main>
+
+    %links%
+  </body>
+</html>

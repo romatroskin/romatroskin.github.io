@@ -4,7 +4,7 @@ import type { StopId } from '@/film/stops'
 import { navItems } from './Header.types'
 import styles from './MobileMenu.module.css'
 
-const WIDE = 900 // the full menu takes over here
+const WIDE = 1040 // the full menu takes over here
 
 interface MobileMenuProps {
   isOpen: boolean
@@ -74,6 +74,11 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMe
               </a>
             </li>
           ))}
+          <li>
+            <a href="/es/" hrefLang="es" lang="es">
+              Español
+            </a>
+          </li>
         </ul>
       </div>
     </div>

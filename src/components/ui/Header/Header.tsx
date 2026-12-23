@@ -34,6 +34,11 @@ export default function Header({ onNavigate, activeStop }: HeaderProps) {
               </a>
             </li>
           ))}
+          <li>
+            <a href="/es/" hrefLang="es" lang="es">
+              Español
+            </a>
+          </li>
         </ul>
         <a {...stopLink('contact', onNavigate)} className={`cta ${styles.cta}`}>
           Start a project

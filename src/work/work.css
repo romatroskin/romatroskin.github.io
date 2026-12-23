@@ -296,3 +296,59 @@ p.actions a {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.language {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+}
+
+.language:hover {
+  color: var(--cyan);
+}
+
+.offers h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.split h2 + p {
+  margin-top: 1rem;
+}
+
+.contact {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.contact label {
+  font-weight: 600;
+}
+
+.contact input,
+.contact textarea {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  background: #141b30;
+  border: 1px solid #6f7da3;
+  border-radius: 6px;
+  color: var(--text);
+  /* Below 16px, iOS zooms the page when a field is focused. */
+  font: 400 max(16px, 1rem) / 1.5 var(--font-text);
+}
+
+.contact .small {
+  margin-top: 0.7rem;
+}

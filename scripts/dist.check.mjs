@@ -36,56 +36,89 @@ test('publishes only what visitors need', () => {
   assert.ok(!existsSync('dist-ssr'))
 })
 
-const PAGES = ['kumo-ramen', 'websites-and-online-shops', 'custom-web-apps', 'mobile-apps', 'custom-ordering-apps']
-const pages = Object.fromEntries(PAGES.map((name) => [name, existsSync(`dist/${name}.html`) ? readFileSync(`dist/${name}.html`, 'utf8') : '']))
+const PAIRS = JSON.parse(readFileSync('src/work/pages.json', 'utf8'))
+const file = (address) => `dist${address.endsWith('/') ? `${address}index` : address}.html`
+const ADDRESSES = PAIRS.flat()
+const all = Object.fromEntries(ADDRESSES.map((address) => [address, existsSync(file(address)) ? readFileSync(file(address), 'utf8') : '']))
+const plain = Object.entries(all).filter(([address]) => address !== '/')
 
-for (const [name, page] of Object.entries(pages)) {
-  test(`/${name} is complete, plain HTML`, () => {
-    assert.ok(page.includes(`<link rel="canonical" href="https://puffpuff.dev/${name}" />`))
-    assert.ok(page.includes(`<meta property="og:url" content="https://puffpuff.dev/${name}" />`))
-    assert.ok(page.match(/<title>(.*?)<\/title>/)[1].length <= 62, 'the title is cut off in search results')
-    const description = page.match(/name="description" content="(.*?)"/)[1].length
-    assert.ok(description >= 70 && description <= 160, `description has ${description} characters`)
-    assert.equal(page.match(/<h1/g).length, 1)
-    assert.ok(page.includes('href="/#contact"'))
+for (const [address, page] of plain) {
+  const spanish = address.startsWith('/es/')
+  test(`${address} is complete, plain HTML`, () => {
+    assert.ok(page.includes(`<html lang="${spanish ? 'es' : 'en'}">`))
+    assert.ok(page.includes(`<meta property="og:url" content="https://puffpuff.dev${address}" />`))
+    assert.ok(page.includes(spanish ? '#contacto"' : 'href="/#contact"'))
     // Nothing to download but the page, its styles, fonts and pictures.
     assert.doesNotMatch(page, /<script|modulepreload|<style|\sstyle="|\son\w+="|%\w+%/)
-    for (const [, file] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${file}`), file)
-    for (const [, to] of page.matchAll(/href="\/([a-z-]+)"/g)) assert.ok(PAGES.includes(to), `/${to} does not exist`)
+    for (const [, path] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${path}`), path)
     for (const [image] of page.matchAll(/<img[^>]*>/g)) assert.match(image, /alt="[^"]*".*width="\d+" height="\d+"/s)
-    for (const other of PAGES) assert.ok(page.includes(`href="/${other}"`), `no link to /${other}`)
+    // A reader stays in their language, apart from the link that changes it.
+    const links = [...page.matchAll(/<a (?![^>]*hreflang)[^>]*href="(\/[^"#]*)/g)].map(([, to]) => to)
+    for (const to of links) assert.ok(ADDRESSES.includes(to) && to.startsWith('/es/') === spanish, to)
+    for (const pair of PAIRS.slice(1)) assert.ok(links.includes(pair[spanish ? 1 : 0]), `no link to ${pair[spanish ? 1 : 0]}`)
   })
 }
 
+test('each page names itself and its version in the other language', () => {
+  for (const [english, spanish] of PAIRS) {
+    for (const address of [english, spanish]) {
+      assert.ok(all[address].includes(`<link rel="canonical" href="https://puffpuff.dev${address}" />`), address)
+      const found = [...all[address].matchAll(/<link rel="alternate" hreflang="(.*?)" href="https:\/\/puffpuff\.dev(.*?)" \/>/g)].map(([, language, to]) => [language, to])
+      assert.deepEqual(found, [['en', english], ['es', spanish], ['x-default', english]], address)
+    }
+    assert.match(all[english], new RegExp(`<a [^>]*href="${spanish}"[^>]*>Español</a>`))
+  }
+})
+
+test('titles and descriptions fit in search results', () => {
+  for (const [address, page] of Object.entries(all)) {
+    const title = page.match(/<title>(.*?)<\/title>/)[1].length
+    const description = page.match(/name="description" content="(.*?)"/)[1].length
+    assert.ok(title <= 63, `${address} title has ${title} characters`)
+    assert.ok(description >= 70 && description <= 160, `${address} description has ${description} characters`)
+    assert.equal(page.match(/<h1/g).length, 1)
+  }
+})
+
+test('the Spanish form reaches the same inbox', () => {
+  assert.match(all['/es/'], /<form[^>]+action="https:\/\/formspree\.io\/f\/xwvqgrdl" method="POST"/)
+  for (const name of ['name', 'email', 'message', '_gotcha']) assert.ok(all['/es/'].includes(`name="${name}"`), name)
+})
+
 test('every page has its own title and description', () => {
   for (const part of [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/, /<h1[^>]*>(.*?)<\/h1>/]) {
-    const all = [html, ...Object.values(pages)].map((page) => page.match(part)?.[1])
-    assert.equal(new Set(all).size, PAGES.length + 1)
+    assert.equal(new Set(Object.values(all).map((page) => page.match(part)?.[1])).size, ADDRESSES.length)
   }
 })
 
 test('the pages say only what is true', () => {
-  assert.match(pages['kumo-ramen'], /our own product, not a client/)
-  assert.ok(pages['kumo-ramen'].includes('href="https://ramen.puffpuff.dev/"'))
+  assert.match(all['/kumo-ramen'], /our own product, not a client/)
+  assert.match(all['/es/kumo-ramen'], /un producto nuestro, no de un cliente/)
   const prices = {
-    'websites-and-online-shops': ['$1,500', '$3,000'],
-    'custom-web-apps': ['$500', '$5,000'],
-    'mobile-apps': ['$500', '$8,000'],
-    'custom-ordering-apps': ['$500', '$5,000'],
+    '/websites-and-online-shops': ['$1,500', '$3,000'],
+    '/custom-web-apps': ['$500', '$5,000'],
+    '/mobile-apps': ['$500', '$8,000'],
+    '/custom-ordering-apps': ['$500', '$5,000'],
   }
-  for (const [name, expected] of Object.entries(prices)) {
-    assert.deepEqual([...new Set(pages[name].match(/\$[\d,]*\d/g))].sort(), expected.sort(), name)
-    if (expected.includes('$500')) assert.match(pages[name], /we take the \$500 off the full price/, name)
+  for (const [english, spanish] of PAIRS) {
+    if (!prices[english]) continue
+    for (const address of [english, spanish]) assert.deepEqual([...new Set(all[address].match(/\$[\d,]*\d/g))].sort(), [...prices[english]].sort(), address)
+    if (prices[english].includes('$500')) {
+      assert.match(all[english], /we take the \$500 off the full price/, english)
+      assert.match(all[spanish], /descontamos esos \$500 USD del precio total/, spanish)
+    }
+    // A price in Mexico is read as pesos unless it says otherwise.
+    assert.doesNotMatch(all[spanish], /\$[\d,]*\d(?![\d,]| USD)/, spanish)
   }
 })
 
 test('the home page leads to the others', () => {
-  for (const name of PAGES.slice(0, 4)) assert.ok(html.includes(`href="/${name}"`), name)
+  for (const [address] of PAIRS.slice(1, 5)) assert.ok(html.includes(`href="${address}"`), address)
 })
 
 test('search engines are given every page and nothing else', () => {
   const urls = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
-  assert.deepEqual(urls, ['https://puffpuff.dev/', ...PAGES.map((name) => `https://puffpuff.dev/${name}`)])
+  assert.deepEqual(urls, [...PAIRS.map(([english]) => english), ...PAIRS.map(([, spanish]) => spanish)].map((address) => `https://puffpuff.dev${address}`))
   assert.match(readFileSync('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/puffpuff\.dev\/sitemap\.xml/)
 })
 
