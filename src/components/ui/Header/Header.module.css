@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 10;
-  background: linear-gradient(rgb(5 6 15 / 0.94) 55%, transparent);
+  background: linear-gradient(var(--night) 78%, transparent);
 }
 
 .bar {

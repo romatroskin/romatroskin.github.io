@@ -59,7 +59,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
       <Towers count={quality.towers} />
       <Street reflections={quality.reflections} />
-      <Shop />
+      <Shop pinned={experience === 'full'} />
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}

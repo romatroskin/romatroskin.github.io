@@ -1,4 +1,4 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three'
 import { seeded } from './cityPlan'
 
 function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
@@ -34,16 +34,25 @@ export function windowTexture() {
   return texture
 }
 
+/**
+ * A soft white dot. Built from raw values because a canvas stores faint pixels
+ * too coarsely, which shows up as coloured specks on some phones.
+ */
 export function glowTexture() {
-  return paint(128, 128, (ctx) => {
-    const glow = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-    glow.addColorStop(0, 'rgba(255,255,255,1)')
-    glow.addColorStop(0.18, 'rgba(255,255,255,0.5)')
-    glow.addColorStop(0.5, 'rgba(255,255,255,0.12)')
-    glow.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = glow
-    ctx.fillRect(0, 0, 128, 128)
-  })
+  const size = 128
+  const data = new Uint8Array(size * size * 4).fill(255)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const distance = Math.min(1, Math.hypot(x - 63.5, y - 63.5) / 64)
+      data[(y * size + x) * 4 + 3] = Math.round(255 * (1 - distance) ** 3)
+    }
+  }
+  const texture = new DataTexture(data, size, size)
+  texture.magFilter = LinearFilter
+  texture.minFilter = LinearMipmapLinearFilter
+  texture.generateMipmaps = true
+  texture.needsUpdate = true
+  return texture
 }
 
 export type ScreenKind = 'shop' | 'dashboard' | 'app'
@@ -102,8 +111,11 @@ export function shopScreenTexture() {
   })
 }
 
+export const SHOP_WALL = '#170f1c'
 export function signTexture() {
   return paint(1024, 192, (ctx) => {
+    ctx.fillStyle = SHOP_WALL
+    ctx.fillRect(0, 0, 1024, 192)
     ctx.font = "700 112px Unbounded, 'Arial Black', sans-serif"
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'

@@ -2,14 +2,14 @@ import { useMemo } from 'react'
 import { AdditiveBlending } from 'three'
 import { PANEL_SIZE } from '@/film/quads'
 import { ScreenAnchor } from '../ScreenAnchor'
-import { glowTexture, shopScreenTexture, signTexture } from '../textures'
+import { glowTexture, SHOP_WALL, shopScreenTexture, signTexture } from '../textures'
 
 const PX_PER_UNIT = 115
 const WIDTH = PANEL_SIZE.storefront.width / PX_PER_UNIT
 const HEIGHT = PANEL_SIZE.storefront.height / PX_PER_UNIT
 
 /** Kumo Ramen's front. Faces the avenue; local +x runs along the wall, to the viewer's right. */
-export function Shop() {
+export function Shop({ pinned }: { pinned: boolean }) {
   const glow = useMemo(glowTexture, [])
   const sign = useMemo(signTexture, [])
   const screen = useMemo(shopScreenTexture, [])
@@ -18,7 +18,7 @@ export function Shop() {
       {/* Building */}
       <mesh position={[-1, 5, -3.2]}>
         <boxGeometry args={[25, 10, 6]} />
-        <meshBasicMaterial color="#170f1c" />
+        <meshBasicMaterial color={SHOP_WALL} />
       </mesh>
       {/* Warm interior seen through the windows left of the screen */}
       {[-10.4, -7.4, -4.9].map((x) => (
@@ -38,7 +38,7 @@ export function Shop() {
       </mesh>
       <mesh position={[0, 7.7, 0.1]}>
         <planeGeometry args={[9, 1.7]} />
-        <meshBasicMaterial map={sign} transparent />
+        <meshBasicMaterial map={sign} />
       </mesh>
       {/* Lanterns */}
       {[-11.4, -8.9, -6.2, -3.8, 4.1, 6.4].map((x) => (
@@ -64,8 +64,8 @@ export function Shop() {
       <ScreenAnchor stop="storefront" width={WIDTH} height={HEIGHT} position={[0, 3.3, 0]}>
         <mesh>
           <planeGeometry args={[WIDTH, HEIGHT]} />
-          {/* Dimmed, or its glow would wash out the whole street. */}
-          <meshBasicMaterial map={screen} color="#8a8a8a" />
+          {/* Dimmed, or its glow would wash out the street. Darker still where the demo card sits in front of it. */}
+          <meshBasicMaterial map={screen} color={pinned ? '#8a8a8a' : '#4a3a34'} />
         </mesh>
       </ScreenAnchor>
       {/* Light on the wet pavement */}
