@@ -36,6 +36,8 @@ To undo a bad release: Workers > `puffpuff-dev` > Deployments, and roll back to 
    | AAAA | `puffpuff.dev` | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
    | CNAME | `www` | romatroskin.github.io |
 
+5. Rules > Configuration Rules: "Turn off visitor counter" disables Real User Monitoring for all requests. Without it Cloudflare adds a script that `public/_headers` blocks.
+
 ## Going back to the old site
 
 Turn the proxy off for the same 9 records. Visitors return to the old site on GitHub Pages within minutes. Nothing else needs undoing.
@@ -46,4 +48,4 @@ Running the "Deploy to GitHub Pages" workflow by hand replaces the old site ther
 
 - [x] Google Search Console: add `puffpuff.dev` as a domain and submit `https://puffpuff.dev/sitemap.xml`.
 - [ ] Try the share card in a LinkedIn post preview.
-- [ ] Cloudflare: turn on uptime alerts. Web Analytics adds a script, so `public/_headers` must allow it first.
+- [ ] Cloudflare: turn on uptime alerts. To use Web Analytics, first remove the rule in step 5 above and allow its script in `public/_headers`.
