@@ -1,0 +1,100 @@
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-weight: 600;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  color: var(--cyan);
+}
+
+.contact {
+  max-width: 34rem;
+  padding: 1.5rem;
+  background: rgb(5 6 15 / 0.88);
+  border-radius: 10px;
+}
+
+.form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  background: #141b30;
+  border: 1px solid #6f7da3;
+  border-radius: 6px;
+  color: var(--text);
+  /* Below 16px, iOS zooms the page when a field is focused. */
+  font: 400 max(16px, 1rem) / 1.5 var(--font-text);
+  scroll-margin-block: 6rem;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.error,
+.failed {
+  color: var(--error);
+}
+
+.success h3 {
+  font-size: 1.5rem;
+}
+
+.success p {
+  margin-top: 0.6rem;
+}
+
+.social {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+}
+
+.social a:hover {
+  color: var(--cyan);
+}
+
+.social svg {
+  width: 24px;
+  height: 24px;
+}

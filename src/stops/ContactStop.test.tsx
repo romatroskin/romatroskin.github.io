@@ -9,19 +9,10 @@ import { ContactStop } from './ContactStop';
 const mockHandleSubmit = vi.fn((e) => e.preventDefault());
 vi.mock('@formspree/react', () => ({
   useForm: vi.fn(() => [
-    { submitting: false, succeeded: false, errors: [] },
+    { submitting: false, succeeded: false, errors: null },
     mockHandleSubmit,
   ]),
   ValidationError: () => null,
-}));
-
-// Mock react-social-icons
-vi.mock('react-social-icons', () => ({
-  SocialIcon: ({ url, 'aria-label': ariaLabel, ...props }: { url: string; 'aria-label'?: string }) => (
-    <a href={url} aria-label={ariaLabel} {...props} data-testid="social-icon">
-      Social Icon
-    </a>
-  ),
 }));
 
 // Import the mock so we can control it in tests
@@ -33,7 +24,7 @@ describe('ContactStop', () => {
     vi.clearAllMocks();
     // Reset useForm mock to default state
     mockUseForm.mockReturnValue([
-      { submitting: false, succeeded: false, errors: [] },
+      { submitting: false, succeeded: false, errors: null },
       mockHandleSubmit,
     ]);
   });
@@ -57,14 +48,20 @@ describe('ContactStop', () => {
     it('renders social links', () => {
       render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      const socialIcons = screen.getAllByTestId('social-icon');
-      expect(socialIcons).toHaveLength(2);
+      expect(screen.getByRole('link', { name: /github/i })).toHaveAttribute('href', 'https://github.com/puffpuffdev');
+      expect(screen.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://linkedin.com/company/puffpuffdev');
+    });
 
-      // Check GitHub link
-      expect(screen.getByLabelText(/github/i)).toHaveAttribute('href', expect.stringContaining('github.com'));
+    it('explains what happens next, before the form', () => {
+      render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      // Check LinkedIn link
-      expect(screen.getByLabelText(/linkedin/i)).toHaveAttribute('href', expect.stringContaining('linkedin.com'));
+      const steps = screen.getAllByRole('listitem').slice(0, 3);
+      expect(steps.map((step) => step.textContent)).toEqual([
+        'Tell us the problem.',
+        'See a working first version.',
+        'Launch and keep improving.',
+      ]);
+      expect(steps[2].compareDocumentPosition(screen.getByLabelText(/name/i))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 
@@ -194,7 +191,7 @@ describe('ContactStop', () => {
   describe('Form Submission', () => {
     it('shows loading state during submission', () => {
       mockUseForm.mockReturnValue([
-        { submitting: true, succeeded: false, errors: [] },
+        { submitting: true, succeeded: false, errors: null },
         mockHandleSubmit,
       ]);
 
@@ -207,7 +204,7 @@ describe('ContactStop', () => {
 
     it('shows success message after submission', () => {
       mockUseForm.mockReturnValue([
-        { submitting: false, succeeded: true, errors: [] },
+        { submitting: false, succeeded: true, errors: null },
         mockHandleSubmit,
       ]);
 
@@ -219,14 +216,13 @@ describe('ContactStop', () => {
 
     it('keeps social links visible after success', () => {
       mockUseForm.mockReturnValue([
-        { submitting: false, succeeded: true, errors: [] },
+        { submitting: false, succeeded: true, errors: null },
         mockHandleSubmit,
       ]);
 
       render(<FilmProvider><ContactStop /></FilmProvider>);
 
-      const socialIcons = screen.getAllByTestId('social-icon');
-      expect(socialIcons).toHaveLength(2);
+      expect(screen.getAllByRole('link')).toHaveLength(2);
     });
   });
 

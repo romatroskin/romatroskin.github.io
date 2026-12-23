@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
-import { SocialIcon } from 'react-social-icons';
+import { SocialLinks } from './SocialLinks';
+import styles from './contact.module.css';
 
 interface FormData {
   name: string;
@@ -95,10 +96,10 @@ export function ContactForm() {
   // Show success message after form submission
   if (state.succeeded) {
     return (
-      <div className="contact">
-          <div className="success-message" role="status" aria-live="polite">
-            <h3>Thank you for reaching out!</h3>
-            <p>We have received your message and will get back to you soon.</p>
+      <div className={styles.contact}>
+          <div className={styles.success} role="status" aria-live="polite">
+            <h3>Thank you.</h3>
+            <p>Your message arrived. We will get back to you soon.</p>
           </div>
           <SocialLinks />
         </div>
@@ -106,11 +107,11 @@ export function ContactForm() {
   }
 
   return (
-    <div className="contact">
-        <form onSubmit={onSubmit} className="contact-form" noValidate>
+    <div className={styles.contact}>
+        <form onSubmit={onSubmit} className={styles.form} noValidate>
           {/* Name field */}
-          <div className="form-field">
-            <label htmlFor="contact-name" className="form-label">
+          <div className={styles.field}>
+            <label htmlFor="contact-name">
               Name <span aria-label="required">*</span>
             </label>
             <input
@@ -123,11 +124,11 @@ export function ContactForm() {
               aria-invalid={touched.name && !!errors.name}
               aria-describedby={errors.name ? 'name-error' : undefined}
               aria-required="true"
-              className="form-input"
+              className={styles.input}
               autoComplete="name"
             />
             {touched.name && errors.name && (
-              <span id="name-error" className="form-error" role="alert">
+              <span id="name-error" className={styles.error} role="alert">
                 {errors.name}
               </span>
             )}
@@ -135,8 +136,8 @@ export function ContactForm() {
           </div>
 
           {/* Email field */}
-          <div className="form-field">
-            <label htmlFor="contact-email" className="form-label">
+          <div className={styles.field}>
+            <label htmlFor="contact-email">
               Email <span aria-label="required">*</span>
             </label>
             <input
@@ -149,11 +150,11 @@ export function ContactForm() {
               aria-invalid={touched.email && !!errors.email}
               aria-describedby={errors.email ? 'email-error' : undefined}
               aria-required="true"
-              className="form-input"
+              className={styles.input}
               autoComplete="email"
             />
             {touched.email && errors.email && (
-              <span id="email-error" className="form-error" role="alert">
+              <span id="email-error" className={styles.error} role="alert">
                 {errors.email}
               </span>
             )}
@@ -161,8 +162,8 @@ export function ContactForm() {
           </div>
 
           {/* Message field */}
-          <div className="form-field">
-            <label htmlFor="contact-message" className="form-label">
+          <div className={styles.field}>
+            <label htmlFor="contact-message">
               Message <span aria-label="required">*</span>
             </label>
             <textarea
@@ -174,11 +175,11 @@ export function ContactForm() {
               aria-invalid={touched.message && !!errors.message}
               aria-describedby={errors.message ? 'message-error' : undefined}
               aria-required="true"
-              className="form-textarea"
+              className={styles.input}
               rows={5}
             />
             {touched.message && errors.message && (
-              <span id="message-error" className="form-error" role="alert">
+              <span id="message-error" className={styles.error} role="alert">
                 {errors.message}
               </span>
             )}
@@ -186,6 +187,11 @@ export function ContactForm() {
           </div>
 
           {/* Submit button */}
+          {state.errors && !state.submitting && (
+            <p className={styles.failed} role="alert">
+              Your message was not sent. It is still here, so please try again.
+            </p>
+          )}
           <button
             type="submit"
             disabled={state.submitting}
@@ -198,27 +204,5 @@ export function ContactForm() {
 
         <SocialLinks />
       </div>
-  );
-}
-
-// Social links component
-function SocialLinks() {
-  return (
-    <div className="social-links" aria-label="Social media profiles">
-      <SocialIcon
-        url="https://github.com/puffpuffdev"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="GitHub profile (opens in new tab)"
-        style={{ height: 44, width: 44 }}
-      />
-      <SocialIcon
-        url="https://linkedin.com/company/puffpuffdev"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="LinkedIn profile (opens in new tab)"
-        style={{ height: 44, width: 44 }}
-      />
-    </div>
   );
 }
