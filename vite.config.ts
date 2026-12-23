@@ -2,15 +2,29 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { readFileSync } from 'node:fs'
+
+// Plain HTML pages with styles and no scripts. The home page is an app.
+const PAGES = ['kumo-ramen', 'websites-and-online-shops', 'custom-web-apps', 'mobile-apps', 'custom-ordering-apps']
+
+/** Fills %head%, %top%, %steps% and %links% in those pages from src/work/parts. */
+const sharedParts = {
+  name: 'shared-parts',
+  transformIndexHtml: {
+    order: 'pre' as const,
+    handler: (html: string) =>
+      html.replace(/%(head|top|steps|links)%/g, (_, part) => readFileSync(`src/work/parts/${part}.html`, 'utf8').trimEnd()),
+  },
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ isSsrBuild }) => ({
   publicDir: isSsrBuild ? false : 'public',
-  // The home page is an app. The Kumo Ramen page is plain HTML with styles and no scripts.
-  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'kumo-ramen.html'] } },
+  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', ...PAGES.map((name) => `${name}.html`)] } },
   plugins: [
     react(),
     tsconfigPaths(),
+    sharedParts,
   ],
   test: {
     globals: true,

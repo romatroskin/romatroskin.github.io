@@ -36,22 +36,47 @@ test('publishes only what visitors need', () => {
   assert.ok(!existsSync('dist-ssr'))
 })
 
-test('the Kumo Ramen page stands on its own and says what it is', () => {
-  const page = readFileSync('dist/kumo-ramen.html', 'utf8')
-  assert.match(page, /<title>Kumo Ramen, a working ordering app \| Puff Puff Dev<\/title>/)
-  assert.match(page, /<link rel="canonical" href="https:\/\/puffpuff\.dev\/kumo-ramen" \/>/)
-  assert.match(page, /our own product, not a client/)
-  assert.ok(page.includes('href="https://ramen.puffpuff.dev/"') && page.includes('href="/#contact"'))
-  // Plain HTML: nothing to download but the page, its styles, fonts and pictures.
-  assert.doesNotMatch(page, /<script|modulepreload|<style|\sstyle="|\son\w+="/)
-  for (const [, file] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${file}`), file)
-  for (const [image] of page.matchAll(/<img[^>]*>/g)) assert.match(image, /alt="[^"]*".*width="\d+" height="\d+"/s)
-  assert.ok(html.includes('href="/kumo-ramen"'))
+const PAGES = ['kumo-ramen', 'websites-and-online-shops', 'custom-web-apps', 'mobile-apps', 'custom-ordering-apps']
+const pages = Object.fromEntries(PAGES.map((name) => [name, existsSync(`dist/${name}.html`) ? readFileSync(`dist/${name}.html`, 'utf8') : '']))
+
+for (const [name, page] of Object.entries(pages)) {
+  test(`/${name} is complete, plain HTML`, () => {
+    assert.ok(page.includes(`<link rel="canonical" href="https://puffpuff.dev/${name}" />`))
+    assert.ok(page.includes(`<meta property="og:url" content="https://puffpuff.dev/${name}" />`))
+    assert.ok(page.match(/<title>(.*?)<\/title>/)[1].length <= 62, 'the title is cut off in search results')
+    const description = page.match(/name="description" content="(.*?)"/)[1].length
+    assert.ok(description >= 70 && description <= 160, `description has ${description} characters`)
+    assert.equal(page.match(/<h1/g).length, 1)
+    assert.ok(page.includes('href="/#contact"'))
+    // Nothing to download but the page, its styles, fonts and pictures.
+    assert.doesNotMatch(page, /<script|modulepreload|<style|\sstyle="|\son\w+="|%\w+%/)
+    for (const [, file] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${file}`), file)
+    for (const [, to] of page.matchAll(/href="\/([a-z-]+)"/g)) assert.ok(PAGES.includes(to), `/${to} does not exist`)
+    for (const [image] of page.matchAll(/<img[^>]*>/g)) assert.match(image, /alt="[^"]*".*width="\d+" height="\d+"/s)
+    for (const other of PAGES) assert.ok(page.includes(`href="/${other}"`), `no link to /${other}`)
+  })
+}
+
+test('every page has its own title and description', () => {
+  for (const part of [/<title>(.*?)<\/title>/, /name="description" content="(.*?)"/, /<h1[^>]*>(.*?)<\/h1>/]) {
+    const all = [html, ...Object.values(pages)].map((page) => page.match(part)?.[1])
+    assert.equal(new Set(all).size, PAGES.length + 1)
+  }
 })
 
-test('search engines are given both pages and nothing else', () => {
+test('the pages say only what is true', () => {
+  assert.match(pages['kumo-ramen'], /our own product, not a client/)
+  assert.ok(pages['kumo-ramen'].includes('href="https://ramen.puffpuff.dev/"'))
+  for (const name of PAGES.slice(1)) assert.match(pages[name], /Projects start from \$500/, name)
+})
+
+test('the home page leads to the others', () => {
+  for (const name of PAGES.slice(0, 4)) assert.ok(html.includes(`href="/${name}"`), name)
+})
+
+test('search engines are given every page and nothing else', () => {
   const urls = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
-  assert.deepEqual(urls, ['https://puffpuff.dev/', 'https://puffpuff.dev/kumo-ramen'])
+  assert.deepEqual(urls, ['https://puffpuff.dev/', ...PAGES.map((name) => `https://puffpuff.dev/${name}`)])
   assert.match(readFileSync('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/puffpuff\.dev\/sitemap\.xml/)
 })
 
