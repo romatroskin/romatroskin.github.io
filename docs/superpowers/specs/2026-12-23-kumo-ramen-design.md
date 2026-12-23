@@ -1,6 +1,6 @@
 # Kumo Ramen: a working product to show
 
-Status: waiting for the owner's approval. "(call)" marks a choice made by Claude, not the owner.
+Status: approved by the owner on 23 December 2026. "(call)" marks a choice made by Claude, not the owner.
 
 ## Why
 
