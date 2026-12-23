@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
+import { useText } from '@/text/TextContext';
 import { SocialLinks } from './SocialLinks';
 import styles from './contact.module.css';
 
@@ -25,6 +26,8 @@ interface TouchedFields {
 const FORMSPREE_FORM_ID = 'xwvqgrdl';
 
 export function ContactForm() {
+  const { contact } = useText();
+  const { errors: wrong } = contact;
   const [state, handleSubmit] = useForm(FORMSPREE_FORM_ID);
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<FormErrors>({ name: '', email: '', message: '' });
@@ -33,23 +36,23 @@ export function ContactForm() {
   const validateField = useCallback((field: keyof FormData, value: string): string => {
     switch (field) {
       case 'name':
-        if (!value.trim()) return 'Name is required';
-        if (value.trim().length < 2) return 'Name must be at least 2 characters';
+        if (!value.trim()) return wrong.name;
+        if (value.trim().length < 2) return wrong.nameShort;
         return '';
       case 'email':
-        if (!value.trim()) return 'Email is required';
+        if (!value.trim()) return wrong.email;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-          return 'Please enter a valid email address';
+          return wrong.emailWrong;
         }
         return '';
       case 'message':
-        if (!value.trim()) return 'Message is required';
-        if (value.trim().length < 10) return 'Message must be at least 10 characters';
+        if (!value.trim()) return wrong.message;
+        if (value.trim().length < 10) return wrong.messageShort;
         return '';
       default:
         return '';
     }
-  }, []);
+  }, [wrong]);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -100,8 +103,8 @@ export function ContactForm() {
     return (
       <div className={styles.contact}>
           <div className={styles.success} role="status" aria-live="polite">
-            <h3>Thank you.</h3>
-            <p>Your message arrived. We will get back to you soon.</p>
+            <h3>{contact.thanks}</h3>
+            <p>{contact.arrived}</p>
           </div>
           <SocialLinks />
         </div>
@@ -119,7 +122,7 @@ export function ContactForm() {
           {/* Name field */}
           <div className={styles.field}>
             <label htmlFor="contact-name">
-              Name <span aria-label="required">*</span>
+              {contact.name} <span aria-label={contact.required}>*</span>
             </label>
             <input
               id="contact-name"
@@ -139,13 +142,13 @@ export function ContactForm() {
                 {errors.name}
               </span>
             )}
-            <ValidationError prefix="Name" field="name" errors={state.errors} />
+            <ValidationError prefix={contact.name} field="name" errors={state.errors} />
           </div>
 
           {/* Email field */}
           <div className={styles.field}>
             <label htmlFor="contact-email">
-              Email <span aria-label="required">*</span>
+              {contact.email} <span aria-label={contact.required}>*</span>
             </label>
             <input
               id="contact-email"
@@ -165,13 +168,13 @@ export function ContactForm() {
                 {errors.email}
               </span>
             )}
-            <ValidationError prefix="Email" field="email" errors={state.errors} />
+            <ValidationError prefix={contact.email} field="email" errors={state.errors} />
           </div>
 
           {/* Message field */}
           <div className={styles.field}>
             <label htmlFor="contact-message">
-              Message <span aria-label="required">*</span>
+              {contact.message} <span aria-label={contact.required}>*</span>
             </label>
             <textarea
               id="contact-message"
@@ -190,12 +193,12 @@ export function ContactForm() {
                 {errors.message}
               </span>
             )}
-            <ValidationError prefix="Message" field="message" errors={state.errors} />
+            <ValidationError prefix={contact.message} field="message" errors={state.errors} />
           </div>
 
           {state.errors && !state.submitting && (
             <p className={styles.failed} role="alert">
-              Your message was not sent. It is still here, so please try again.
+              {contact.failed}
             </p>
           )}
           <button
@@ -204,10 +207,10 @@ export function ContactForm() {
             aria-busy={state.submitting}
             className="cta"
           >
-            {state.submitting ? 'Sending…' : 'Send message'}
+            {state.submitting ? contact.sending : contact.send}
           </button>
           <p className={styles.privacy}>
-            We use your details only to answer you. The form is delivered by{' '}
+            {contact.privacy}{' '}
             <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree</a>.
           </p>
         </form>

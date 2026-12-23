@@ -3,81 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <title>Puff Puff Dev | Sitios web, aplicaciones y apps para negocios</title>
-    <meta name="description" content="Diseñamos, construimos y lanzamos sitios web, aplicaciones web y apps móviles para negocios. Te respondemos en español." />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="description" content="Sitios web, aplicaciones web y apps móviles para negocios, diseñados, construidos y lanzados por un solo equipo." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Canonical URL -->
     <link rel="canonical" href="https://puffpuff.dev/es/" />
+    %alternates%
+
+    <!-- Open Graph / Social Media Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://puffpuff.dev/es/" />
     <meta property="og:title" content="Puff Puff Dev | Sitios web, aplicaciones y apps para negocios" />
-    <meta property="og:description" content="Diseñamos, construimos y lanzamos sitios web, aplicaciones web y apps móviles para negocios. Te respondemos en español." />
+    <meta property="og:description" content="Sitios web, aplicaciones web y apps móviles para negocios, diseñados, construidos y lanzados por un solo equipo." />
     <meta property="og:image" content="https://puffpuff.dev/og-image.png" />
     <meta property="og:image:alt" content="Una ciudad de neón de noche con el texto: We build the software your business runs on." />
-    %head%
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Puff Puff Dev" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Puff Puff Dev | Sitios web, aplicaciones y apps para negocios" />
+    <meta name="twitter:description" content="Sitios web, aplicaciones web y apps móviles para negocios, diseñados, construidos y lanzados por un solo equipo." />
+    <meta name="twitter:image" content="https://puffpuff.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="Una ciudad de neón de noche con el texto: We build the software your business runs on." />
+
+    <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="preload" href="/stills/city-wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 1001/1000)" />
+    <link rel="preload" href="/stills/city-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 1)" />
+
+    <meta name="theme-color" content="#05060f" />
   </head>
   <body>
-    %top%
-
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <h1>Hacemos el software que mueve tu negocio.</h1>
-          <p>Sitios web, aplicaciones web y apps móviles, diseñados, construidos y lanzados por un solo equipo. Te respondemos en español.</p>
-          <p class="actions">
-            <a class="cta" href="#contacto">Empieza un proyecto</a>
-            <a class="ghost" href="/es/kumo-ramen">Ver una app que hicimos</a>
-          </p>
-        </div>
-        <div class="hero-stage">
-          <img class="screen" src="/work/kumo-kitchen.webp" alt="La pantalla de cocina, con un pedido nuevo, uno en preparación y uno listo." width="1632" height="960" />
-          <img class="phone" src="/work/kumo-order.webp" alt="El menú en un celular, con dos platos en el carrito." width="780" height="1560" />
-        </div>
-      </section>
-
-      <section>
-        <h2>Lo que hacemos.</h2>
-        <ul class="offers">
-          <li>
-            <h3><a href="/es/sitios-web-y-tiendas-en-linea">Sitios web y tiendas en línea</a></h3>
-            <p>Páginas rápidas que explican lo que haces y facilitan comprar, reservar o llamar. Desde $1,500 USD.</p>
-          </li>
-          <li>
-            <h3><a href="/es/aplicaciones-web-a-la-medida">Aplicaciones web a la medida</a></h3>
-            <p>Reservas, pedidos, portales y tableros, hechos según la forma en que ya trabajas. Desde $5,000 USD.</p>
-          </li>
-          <li>
-            <h3><a href="/es/aplicaciones-moviles">Aplicaciones móviles</a></h3>
-            <p>Una sola app para iPhone y Android, para tus clientes o para tu equipo. Desde $8,000 USD.</p>
-          </li>
-          <li>
-            <h3><a href="/es/aplicaciones-de-pedidos">Aplicaciones de pedidos</a></h3>
-            <p>Tu cliente pide desde el celular y tu equipo lo ve al instante. Desde $5,000 USD.</p>
-          </li>
-        </ul>
-      </section>
-
-      %steps%
-
-      <section class="split" id="contacto">
-        <div>
-          <h2>Hagamos tu proyecto.</h2>
-          <p>Cuéntanos qué necesita tu negocio. Lo leemos y te respondemos en español.</p>
-        </div>
-        <form class="contact" action="https://formspree.io/f/xwvqgrdl" method="POST">
-          <!-- People never see this field. Formspree drops messages that fill it in. -->
-          <div hidden>
-            <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          </div>
-          <label for="nombre">Nombre</label>
-          <input id="nombre" name="name" type="text" autocomplete="name" minlength="2" required />
-          <label for="correo">Correo electrónico</label>
-          <input id="correo" name="email" type="email" autocomplete="email" required />
-          <label for="mensaje">Mensaje</label>
-          <textarea id="mensaje" name="message" rows="5" minlength="10" required></textarea>
-          <button class="cta" type="submit">Enviar mensaje</button>
-          <p class="small">Usamos tus datos solo para responderte. El formulario lo entrega <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree</a>.</p>
-        </form>
-      </section>
-    </main>
-
-    %links%
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

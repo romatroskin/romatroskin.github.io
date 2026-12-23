@@ -1,14 +1,14 @@
-// Puts the rendered page into dist/index.html so it reads before any script loads.
+// Puts the rendered page into both home pages so they read before any script loads.
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const { render } = await import(pathToFileURL('dist-ssr/entry-server.js').href)
 const slot = '<div id="root"></div>'
-const template = readFileSync('dist/index.html', 'utf8')
-if (!template.includes(slot)) throw new Error('dist/index.html has no empty #root to fill')
-
-const html = template.replace(slot, () => `<div id="root">${render()}</div>`)
-writeFileSync('dist/index.html', html)
+for (const [language, file] of [['en', 'dist/index.html'], ['es', 'dist/es/index.html']]) {
+  const template = readFileSync(file, 'utf8')
+  if (!template.includes(slot)) throw new Error(`${file} has no empty #root to fill`)
+  writeFileSync(file, template.replace(slot, () => `<div id="root">${render(language)}</div>`))
+}
 rmSync('dist-ssr', { recursive: true })
 
 // macOS leaves these in public/, and they list file names.

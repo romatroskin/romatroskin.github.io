@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { orderTotal } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
+import { useText } from '@/text/TextContext'
 import { DemoFrame } from './DemoFrame'
 import { dishNames } from './orderText'
 import styles from './demos.module.css'
@@ -13,6 +14,7 @@ const PEAK = 180
 
 export function ControlRoom() {
   const { order, markReady } = useOrder()
+  const { dashboard, order: words } = useText()
   const ready = order.status === 'ready'
   const total = orderTotal(order)
   const readyLabel = useRef<HTMLElement>(null)
@@ -25,29 +27,29 @@ export function ControlRoom() {
   const bars = SALES.map((value, i) => (i === SALES.length - 1 ? value + total : value))
 
   return (
-    <DemoFrame name="Kitchen dashboard" className={styles.dashboard}>
-      <h3>Tonight at Kumo Ramen</h3>
+    <DemoFrame name={dashboard.name} className={styles.dashboard}>
+      <h3>{dashboard.title}</h3>
       <dl className={styles.figures}>
-        <div><dt>Sales</dt><dd>${SAMPLE.sales + total}</dd></div>
-        <div><dt>Completed</dt><dd data-testid="completed">{SAMPLE.completed + (ready ? 1 : 0)}</dd></div>
-        <div><dt>Waiting</dt><dd>{SAMPLE.waiting + (ready ? 0 : 1)}</dd></div>
+        <div><dt>{dashboard.sales}</dt><dd>${SAMPLE.sales + total}</dd></div>
+        <div><dt>{dashboard.completed}</dt><dd data-testid="completed">{SAMPLE.completed + (ready ? 1 : 0)}</dd></div>
+        <div><dt>{dashboard.waiting}</dt><dd>{SAMPLE.waiting + (ready ? 0 : 1)}</dd></div>
       </dl>
       <div className={styles.panels}>
         <ul className={styles.orders}>
           <li data-live="true">
-            <span><strong>#{order.number}</strong> <span>{dishNames(order)}</span></span>
+            <span><strong>#{order.number}</strong> <span>{dishNames(order, words)}</span></span>
             {ready
-              ? <em ref={readyLabel} tabIndex={-1}>Ready</em>
-              : <button type="button" onClick={() => { pressed.current = true; markReady() }}>Mark ready</button>}
+              ? <em ref={readyLabel} tabIndex={-1}>{words.ready}</em>
+              : <button type="button" onClick={() => { pressed.current = true; markReady() }}>{dashboard.markReady}</button>}
           </li>
-          <li><span><strong>#1041</strong> <span>2 bowls</span></span><em>Cooking</em></li>
-          <li><span><strong>#1040</strong> <span>1 bowl</span></span><em>Cooking</em></li>
+          <li><span><strong>#1041</strong> <span>{words.bowls(2)}</span></span><em>{words.cooking}</em></li>
+          <li><span><strong>#1040</strong> <span>{words.bowls(1)}</span></span><em>{words.cooking}</em></li>
         </ul>
         <svg
           className={styles.chart}
           viewBox="0 0 270 150"
           role="img"
-          aria-label={`Sales by hour. Now, 19:00, $${bars[bars.length - 1]}.`}
+          aria-label={dashboard.chart(bars[bars.length - 1])}
         >
           {bars.map((value, i) => {
             const height = (value / PEAK) * 118

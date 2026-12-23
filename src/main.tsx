@@ -11,7 +11,7 @@ if (import.meta.env.DEV) {
 }
 
 const root = document.getElementById('root')!
-const page = <StrictMode><App /></StrictMode>
+const page = <StrictMode><App language={document.documentElement.lang === 'es' ? 'es' : 'en'} /></StrictMode>
 
 // The built page arrives already rendered; the dev server's does not.
 if (root.hasChildNodes()) hydrateRoot(root, page)

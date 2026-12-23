@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DISHES, type DishId } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
+import { useText } from '@/text/TextContext'
 import { Bowl } from './Bowl'
 import { DemoFrame } from './DemoFrame'
 import styles from './demos.module.css'
@@ -9,16 +10,17 @@ const MENU = Object.keys(DISHES) as DishId[]
 
 export function Storefront() {
   const { order, place } = useOrder()
+  const { shop, order: words } = useText()
   const [basket, setBasket] = useState<DishId[]>([])
   const total = basket.reduce((sum, id) => sum + DISHES[id].price, 0)
   const toggle = (id: DishId) =>
     setBasket((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]))
 
   return (
-    <DemoFrame name="Kumo Ramen shop" className={styles.shop}>
+    <DemoFrame name={shop.name} className={styles.shop}>
       <div className={styles.shopTop}>
         <strong>Kumo Ramen</strong>
-        <span>Open until late</span>
+        <span>{shop.open}</span>
       </div>
       <ul className={styles.menu}>
         {MENU.map((id) => {
@@ -26,10 +28,10 @@ export function Storefront() {
           return (
             <li key={id} data-added={added}>
               <Bowl dish={id} />
-              <span className={styles.dish}>{DISHES[id].name}</span>
+              <span className={styles.dish}>{words.dishes[id]}</span>
               <span>${DISHES[id].price}</span>
-              <button type="button" onClick={() => toggle(id)} aria-label={`${added ? 'Remove' : 'Add'} ${DISHES[id].name}`}>
-                {added ? 'Remove' : 'Add'}
+              <button type="button" onClick={() => toggle(id)} aria-label={`${added ? shop.remove : shop.add} ${words.dishes[id]}`}>
+                {added ? shop.remove : shop.add}
               </button>
             </li>
           )
@@ -37,7 +39,7 @@ export function Storefront() {
       </ul>
       <div className={styles.checkout}>
         <p role="status">
-          {order.isDefault ? 'Pick a bowl. Nothing is charged.' : `Order #${order.number} placed. Scroll to follow it.`}
+          {order.isDefault ? shop.pick : shop.placed(order.number)}
         </p>
         <button
           type="button"
@@ -48,7 +50,7 @@ export function Storefront() {
             setBasket([])
           }}
         >
-          Place order{total > 0 && ` · $${total}`}
+          {shop.place}{total > 0 && ` · $${total}`}
         </button>
       </div>
     </DemoFrame>

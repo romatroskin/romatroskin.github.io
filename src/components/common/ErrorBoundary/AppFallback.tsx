@@ -1,4 +1,5 @@
 import type { FallbackProps } from 'react-error-boundary';
+import { useText } from '@/text/TextContext';
 import styles from './ErrorBoundary.module.css';
 
 /**
@@ -7,13 +8,13 @@ import styles from './ErrorBoundary.module.css';
  * Development mode shows error details
  */
 export function AppFallback({ error, resetErrorBoundary }: FallbackProps) {
+  const { broken } = useText();
   return (
     <div className={styles.appFallback} role="alert">
       <div className={styles.errorCard}>
-        <h1 className={styles.errorTitle}>Something went wrong</h1>
+        <h1 className={styles.errorTitle}>{broken.title}</h1>
         <p className={styles.errorMessage}>
-          We're sorry, but something unexpected happened.
-          Please try again or refresh the page.
+          {broken.body}
         </p>
 
         {/* Show error details in development only */}
@@ -28,7 +29,7 @@ export function AppFallback({ error, resetErrorBoundary }: FallbackProps) {
           onClick={resetErrorBoundary}
           type="button"
         >
-          Try again
+          {broken.retry}
         </button>
       </div>
     </div>

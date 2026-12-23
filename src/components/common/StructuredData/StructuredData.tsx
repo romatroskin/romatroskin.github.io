@@ -1,6 +1,8 @@
 import React from 'react';
+import { useText } from '@/text/TextContext';
 
 export const OrganizationSchema: React.FC = () => {
+  const { description } = useText();
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -11,7 +13,7 @@ export const OrganizationSchema: React.FC = () => {
       "https://github.com/puffpuffdev",
       "https://linkedin.com/company/puffpuffdev"
     ],
-    "description": "Websites, web apps and mobile apps for business, designed, built and launched by one team."
+    "description": description
   };
 
   return (

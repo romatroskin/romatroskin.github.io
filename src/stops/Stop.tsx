@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useFilm } from '@/film/FilmContext'
-import { STOPS, type StopId } from '@/film/stops'
+import type { StopId } from '@/film/stops'
+import { useText } from '@/text/TextContext'
 import styles from './stops.module.css'
 
 interface StopProps {
@@ -14,7 +15,7 @@ interface StopProps {
 export function Stop({ id, actions, children }: StopProps) {
   const section = useRef<HTMLElement>(null)
   const { registerStop } = useFilm()
-  const { title, body } = STOPS.find((stop) => stop.id === id)!
+  const { title, body } = useText().stops[id]
   const headingId = `${id}-title`
   const Heading = id === 'city' ? 'h1' : 'h2'
 

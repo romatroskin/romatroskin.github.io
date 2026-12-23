@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { stopLink } from '@/film/stopLink'
 import type { StopId } from '@/film/stops'
+import { useText } from '@/text/TextContext'
 import { navItems } from './Header.types'
 import styles from './MobileMenu.module.css'
 
@@ -14,6 +15,7 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMenuProps) {
+  const { header } = useText()
   const menu = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -59,24 +61,24 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeStop }: MobileMe
         className={styles.menu}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={header.menu}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
       >
-        <button ref={closeButton} type="button" onClick={onClose} className={styles.close} aria-label="Close menu">
+        <button ref={closeButton} type="button" onClick={onClose} className={styles.close} aria-label={header.close}>
           <span aria-hidden="true">&times;</span>
         </button>
         <ul>
-          {navItems.map(({ label, stop }) => (
+          {navItems.map((stop) => (
             <li key={stop}>
               <a {...stopLink(stop, go)} aria-current={activeStop === stop || undefined}>
-                {label}
+                {header.links[stop]}
               </a>
             </li>
           ))}
           <li>
-            <a href="/es/" hrefLang="es" lang="es">
-              Español
+            <a href={header.other.href} hrefLang={header.other.language} lang={header.other.language}>
+              {header.other.label}
             </a>
           </li>
         </ul>

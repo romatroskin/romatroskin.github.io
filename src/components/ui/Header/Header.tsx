@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { stopLink } from '@/film/stopLink'
 import type { StopId } from '@/film/stops'
+import { useText } from '@/text/TextContext'
 import { MobileMenu } from './MobileMenu'
 import { navItems } from './Header.types'
 import styles from './Header.module.css'
@@ -11,6 +12,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onNavigate, activeStop }: HeaderProps) {
+  const { header, start } = useText()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
 
@@ -21,34 +23,34 @@ export default function Header({ onNavigate, activeStop }: HeaderProps) {
 
   return (
     <header className={styles.header}>
-      <nav className={styles.bar} aria-label="Main">
-        <a {...stopLink('city', onNavigate)} className={styles.brand} aria-label="Puff Puff Dev home">
+      <nav className={styles.bar} aria-label={header.main}>
+        <a {...stopLink('city', onNavigate)} className={styles.brand} aria-label={header.home}>
           <img src="/dp_white.svg" alt="" width="14" height="32" />
           <span>Puff Puff Dev</span>
         </a>
         <ul className={styles.links}>
-          {navItems.map(({ label, stop }) => (
+          {navItems.map((stop) => (
             <li key={stop}>
               <a {...stopLink(stop, onNavigate)} aria-current={activeStop === stop || undefined}>
-                {label}
+                {header.links[stop]}
               </a>
             </li>
           ))}
           <li>
-            <a href="/es/" hrefLang="es" lang="es">
-              Español
+            <a href={header.other.href} hrefLang={header.other.language} lang={header.other.language}>
+              {header.other.label}
             </a>
           </li>
         </ul>
         <a {...stopLink('contact', onNavigate)} className={`cta ${styles.cta}`}>
-          Start a project
+          {start}
         </a>
         <button
           ref={menuButton}
           type="button"
           className={styles.burger}
           onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
+          aria-label={header.open}
           aria-expanded={menuOpen}
         >
           <span aria-hidden="true" />

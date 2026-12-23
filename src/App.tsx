@@ -13,6 +13,7 @@ import { ControlRoomStop } from '@/stops/ControlRoomStop'
 import { EngineStop } from '@/stops/EngineStop'
 import { PhoneStop } from '@/stops/PhoneStop'
 import { StorefrontStop } from '@/stops/StorefrontStop'
+import { TEXT, TextContext, type Language } from '@/text/TextContext'
 
 function Page() {
   const { activeStop, goToStop } = useFilm()
@@ -33,17 +34,19 @@ function Page() {
   )
 }
 
-export default function App() {
+export default function App({ language = 'en' }: { language?: Language }) {
   return (
-    <ErrorBoundary FallbackComponent={AppFallback}>
-      <OrganizationSchema />
-      <ExperienceProvider>
-        <OrderProvider>
-          <FilmProvider>
-            <Page />
-          </FilmProvider>
-        </OrderProvider>
-      </ExperienceProvider>
-    </ErrorBoundary>
+    <TextContext.Provider value={TEXT[language]}>
+      <ErrorBoundary FallbackComponent={AppFallback}>
+        <OrganizationSchema />
+        <ExperienceProvider>
+          <OrderProvider>
+            <FilmProvider>
+              <Page />
+            </FilmProvider>
+          </OrderProvider>
+        </ExperienceProvider>
+      </ErrorBoundary>
+    </TextContext.Provider>
   )
 }

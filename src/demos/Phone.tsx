@@ -1,22 +1,22 @@
 import { useId, useState } from 'react'
 import { DISHES, orderTotal } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
+import { useText } from '@/text/TextContext'
 import { Bowl } from './Bowl'
 import { DemoFrame } from './DemoFrame'
 import { dishNames } from './orderText'
 import styles from './demos.module.css'
 
-const STEPS = ['Received', 'Cooking', 'Ready']
-
 export function Phone() {
   const { order } = useOrder()
+  const { phone, order: words } = useText()
   const [open, setOpen] = useState(false)
   const detailsId = useId()
   const ready = order.status === 'ready'
   const reached = ready ? 2 : 1
 
   return (
-    <DemoFrame name="Customer app" className={styles.phone}>
+    <DemoFrame name={phone.name} className={styles.phone}>
       <p className={styles.clock} aria-hidden="true">19:42</p>
       <button
         type="button"
@@ -27,8 +27,8 @@ export function Phone() {
         onClick={() => setOpen((value) => !value)}
       >
         <strong>Kumo Ramen</strong>
-        <span>Order #{order.number}: {dishNames(order)}</span>
-        <small>{open ? 'Tap to close' : 'Tap to open'}</small>
+        <span>{words.label(order.number)}: {dishNames(order, words)}</span>
+        <small>{open ? phone.close : phone.open}</small>
       </button>
       {!open && (
         <div className={styles.bowls} data-testid="bowls">
@@ -40,17 +40,17 @@ export function Phone() {
           <>
             <ul>
               {order.items.map((id) => (
-                <li key={id}><span>{DISHES[id].name}</span><span>${DISHES[id].price}</span></li>
+                <li key={id}><span>{words.dishes[id]}</span><span>${DISHES[id].price}</span></li>
               ))}
             </ul>
-            <p><span>Total</span><strong>${orderTotal(order)}</strong></p>
+            <p><span>{phone.total}</span><strong>${orderTotal(order)}</strong></p>
           </>
         )}
       </div>
       <div className={styles.progress} data-ready={ready}>
-        <p role="status">{ready ? 'Your order is ready' : 'Your order is cooking'}</p>
+        <p role="status">{ready ? phone.ready : phone.cooking}</p>
         <ol>
-          {STEPS.map((step, index) => (
+          {[words.received, words.cooking, words.ready].map((step, index) => (
             <li key={step} data-done={index <= reached} aria-current={index === reached ? 'step' : undefined}>{step}</li>
           ))}
         </ol>

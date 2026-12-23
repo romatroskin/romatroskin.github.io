@@ -1,3 +1,4 @@
+import { useText } from '@/text/TextContext';
 import styles from './SkipLink.module.css';
 
 interface SkipLinkProps {
@@ -5,7 +6,8 @@ interface SkipLinkProps {
   children?: React.ReactNode;
 }
 
-export function SkipLink({ href, children = 'Skip to main content' }: SkipLinkProps) {
+export function SkipLink({ href, children }: SkipLinkProps) {
+  const { skip } = useText();
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const target = document.querySelector(href);
@@ -17,7 +19,7 @@ export function SkipLink({ href, children = 'Skip to main content' }: SkipLinkPr
 
   return (
     <a href={href} onClick={handleClick} className={styles.skipLink}>
-      {children}
+      {children ?? skip}
     </a>
   );
 }

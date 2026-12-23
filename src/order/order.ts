@@ -8,10 +8,10 @@ export interface Order {
   isDefault: boolean
 }
 
-export const DISHES: Record<DishId, { name: string; price: number }> = {
-  tonkotsu: { name: 'Tonkotsu', price: 14 },
-  miso: { name: 'Spicy Miso', price: 13 },
-  shoyu: { name: 'Veggie Shoyu', price: 12 },
+export const DISHES: Record<DishId, { price: number }> = {
+  tonkotsu: { price: 14 },
+  miso: { price: 13 },
+  shoyu: { price: 12 },
 }
 
 /** Shown when a visitor scrolls past the shop without ordering. */

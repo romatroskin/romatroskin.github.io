@@ -1,3 +1,4 @@
+import { useText } from '@/text/TextContext'
 import styles from './contact.module.css'
 
 const LINKS = [
@@ -16,11 +17,12 @@ const LINKS = [
 ]
 
 export function SocialLinks() {
+  const { contact } = useText()
   return (
     <ul className={styles.social}>
       {LINKS.map(({ name, href, viewBox, path }) => (
         <li key={name}>
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} profile (opens in new tab)`}>
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={contact.profile(name)}>
             <svg viewBox={viewBox} aria-hidden="true"><path d={path} fill="currentColor" /></svg>
           </a>
         </li>

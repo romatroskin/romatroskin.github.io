@@ -1,16 +1,18 @@
 import { Storefront } from '@/demos/Storefront'
 import { PinnedPanel } from '@/film/PinnedPanel'
+import { useText } from '@/text/TextContext'
 import { Actions, FullVersion, More } from './Actions'
 import { Stop } from './Stop'
 
 export function StorefrontStop() {
+  const { more } = useText()
   return (
     <Stop
       id="storefront"
       actions={
         <Actions>
           <FullVersion />
-          <More href="/websites-and-online-shops">More about websites</More>
+          <More to={more.websites} />
         </Actions>
       }
     >

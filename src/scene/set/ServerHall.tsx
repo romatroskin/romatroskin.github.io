@@ -1,15 +1,16 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, type Group, type MeshBasicMaterial } from 'three'
+import { useText } from '@/text/TextContext'
 import { labelTexture, rackTexture } from '../textures'
 
 /** The route the order takes, on alternate sides of the aisle. */
-const NODES: { name: string; x: number; z: number }[] = [
-  { name: 'WEBSITE', x: -6.6, z: -174 },
-  { name: 'API', x: 6.6, z: -179 },
-  { name: 'PAYMENT', x: -6.6, z: -185 },
-  { name: 'DATABASE', x: 6.6, z: -191 },
-  { name: 'KITCHEN', x: -6.6, z: -198 },
+const NODES: { x: number; z: number }[] = [
+  { x: -6.6, z: -174 },
+  { x: 6.6, z: -179 },
+  { x: -6.6, z: -185 },
+  { x: 6.6, z: -191 },
+  { x: -6.6, z: -198 },
 ]
 const BACK_ROWS = [-158, -166, -174, -182, -190, -198]
 const STEP = 0.6 // seconds per node, the same pace as the list on the page
@@ -18,6 +19,7 @@ const CYAN = new Color('#28e7ff')
 const AMBER = new Color('#ffb347')
 
 export function ServerHall() {
+  const { engine } = useText()
   const nodes = useRef<Group>(null)
   const map = rackTexture()
 
@@ -43,8 +45,8 @@ export function ServerHall() {
         )),
       )}
       <group ref={nodes}>
-        {NODES.map(({ name, x, z }) => (
-          <group key={name} position={[x, 0, z]}>
+        {NODES.map(({ x, z }, i) => (
+          <group key={z} position={[x, 0, z]}>
             <mesh position-y={4.5}>
               <boxGeometry args={[3.8, 9, 3]} />
               <meshBasicMaterial map={map} />
@@ -57,7 +59,7 @@ export function ServerHall() {
             ))}
             <mesh name="light" position={[0, 10, 1.5]}>
               <planeGeometry args={[4.8, 0.9]} />
-              <meshBasicMaterial map={labelTexture(name)} transparent blending={AdditiveBlending} depthWrite={false} fog={false} />
+              <meshBasicMaterial map={labelTexture(engine.racks[i])} transparent blending={AdditiveBlending} depthWrite={false} fog={false} />
             </mesh>
           </group>
         ))}

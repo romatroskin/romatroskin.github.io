@@ -40,14 +40,14 @@ const PAIRS = JSON.parse(readFileSync('src/work/pages.json', 'utf8'))
 const file = (address) => `dist${address.endsWith('/') ? `${address}index` : address}.html`
 const ADDRESSES = PAIRS.flat()
 const all = Object.fromEntries(ADDRESSES.map((address) => [address, existsSync(file(address)) ? readFileSync(file(address), 'utf8') : '']))
-const plain = Object.entries(all).filter(([address]) => address !== '/')
+const plain = Object.entries(all).filter(([address]) => !address.endsWith('/'))
 
 for (const [address, page] of plain) {
   const spanish = address.startsWith('/es/')
   test(`${address} is complete, plain HTML`, () => {
     assert.ok(page.includes(`<html lang="${spanish ? 'es' : 'en'}">`))
     assert.ok(page.includes(`<meta property="og:url" content="https://puffpuff.dev${address}" />`))
-    assert.ok(page.includes(spanish ? '#contacto"' : 'href="/#contact"'))
+    assert.ok(page.includes(spanish ? 'href="/es/#contact"' : 'href="/#contact"'))
     // Nothing to download but the page, its styles, fonts and pictures.
     assert.doesNotMatch(page, /<script|modulepreload|<style|\sstyle="|\son\w+="|%\w+%/)
     for (const [, path] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${path}`), path)
@@ -78,6 +78,16 @@ test('titles and descriptions fit in search results', () => {
     assert.ok(description >= 70 && description <= 160, `${address} description has ${description} characters`)
     assert.equal(page.match(/<h1/g).length, 1)
   }
+})
+
+test('the Spanish home page is the same film', () => {
+  assert.ok(all['/es/'].startsWith('<!doctype html>\n<html lang="es">'))
+  assert.ok(all['/es/'].includes('Hacemos el software que mueve tu negocio.'))
+  assert.ok(!all['/es/'].includes('Start a project'))
+  const parts = (page) => [...page.matchAll(/<(?:section|script|link rel="(?:stylesheet|preload|modulepreload)")[^>]*?(?: id| src| href)="([^"]+)"/g)].map(([, part]) => part)
+  assert.ok(parts(html).length > 8)
+  assert.deepEqual(parts(all['/es/']), parts(html))
+  for (const [, address] of PAIRS.slice(1, 5)) assert.ok(all['/es/'].includes(`href="${address}"`), address)
 })
 
 test('the Spanish form reaches the same inbox', () => {
