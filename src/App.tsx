@@ -2,6 +2,8 @@ import { AppFallback, ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { OrganizationSchema } from '@/components/common/StructuredData/StructuredData'
 import Header from '@/components/ui/Header/Header'
 import { SkipLink } from '@/components/ui/SkipLink/SkipLink'
+import { Backdrop } from '@/experience/Backdrop'
+import { ExperienceProvider } from '@/experience/ExperienceProvider'
 import { useFilm } from '@/film/FilmContext'
 import { FilmProvider } from '@/film/FilmProvider'
 import { OrderProvider } from '@/order/OrderProvider'
@@ -18,6 +20,7 @@ function Page() {
     <>
       <SkipLink href="#main" />
       <Header onNavigate={goToStop} activeStop={activeStop} />
+      <Backdrop />
       <main id="main">
         <CityStop />
         <StorefrontStop />
@@ -34,11 +37,13 @@ export default function App() {
   return (
     <ErrorBoundary FallbackComponent={AppFallback}>
       <OrganizationSchema />
-      <OrderProvider>
-        <FilmProvider>
-          <Page />
-        </FilmProvider>
-      </OrderProvider>
+      <ExperienceProvider>
+        <OrderProvider>
+          <FilmProvider>
+            <Page />
+          </FilmProvider>
+        </OrderProvider>
+      </ExperienceProvider>
     </ErrorBoundary>
   )
 }

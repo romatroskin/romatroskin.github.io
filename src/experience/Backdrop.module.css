@@ -1,0 +1,31 @@
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  /* The largest viewport, so a phone's address bar never resizes the canvas. */
+  height: 100lvh;
+  background: var(--night);
+  pointer-events: none;
+}
+
+.still,
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Stand-in for the rendered stills. */
+.still {
+  background:
+    radial-gradient(60% 45% at 78% 100%, rgb(255 61 154 / 0.28), transparent),
+    radial-gradient(55% 50% at 20% 100%, rgb(40 231 255 / 0.2), transparent),
+    var(--night);
+}
+
+.scene {
+  opacity: 0;
+  transition: opacity 800ms ease-out;
+}
+
+.backdrop[data-live='true'] .scene {
+  opacity: 1;
+}
