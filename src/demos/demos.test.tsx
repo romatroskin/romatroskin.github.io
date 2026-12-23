@@ -58,6 +58,7 @@ describe('connected demos', () => {
     expect(completed()).toBe(before + 1)
     expect(phone().getByRole('status')).toHaveTextContent('Your order is ready')
     expect(dashboard().queryByRole('button', { name: 'Mark ready' })).not.toBeInTheDocument()
+    expect(dashboard().getByText('Ready')).toHaveFocus() // the button that had it is gone
   })
 
   it('opens the order from the phone notification', async () => {

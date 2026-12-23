@@ -52,6 +52,13 @@ describe('SkipLink', () => {
     document.body.innerHTML = '';
   });
 
+  it('leaves the target focusable, because browsers drop focus from one that is not', async () => {
+    render(<><SkipLink href="#page" /><main id="page" /></>);
+    await userEvent.click(screen.getByRole('link'));
+    expect(screen.getByRole('main')).toHaveFocus();
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1');
+  });
+
   describe('Accessibility', () => {
     it('has no accessibility violations', async () => {
       const { container } = render(<SkipLink href="#main" />);

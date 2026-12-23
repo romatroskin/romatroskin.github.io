@@ -10,11 +10,8 @@ export function SkipLink({ href, children = 'Skip to main content' }: SkipLinkPr
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {
-      // Make target focusable temporarily
       target.setAttribute('tabindex', '-1');
       (target as HTMLElement).focus();
-      // Remove tabindex after focus to avoid polluting tab order
-      target.removeAttribute('tabindex');
     }
   };
 

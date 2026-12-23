@@ -32,7 +32,7 @@ test('metadata describes the new business', () => {
 
 test('publishes only what visitors need', () => {
   const files = readdirSync('dist', { recursive: true })
-  assert.deepEqual(files.filter((file) => /stats|\.map$|\.br$|\.gz$/.test(file)), [])
+  assert.deepEqual(files.filter((file) => /stats|\.map$|\.br$|\.gz$|(^|\/)\./.test(file)), [])
   assert.ok(!existsSync('dist-ssr'))
 })
 
@@ -49,6 +49,12 @@ test('security headers allow only what the page uses', () => {
   assert.match(headers, /frame-ancestors 'none'/)
   // Anything inline would be blocked by that policy.
   assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))|<style|\sstyle="|\son\w+="/)
+})
+
+// Cloudflare applies these rules to 404s too, so a script missing for a moment during a release
+// would stay missing for as long as the rule says. Its default is to check for a new copy each time.
+test('nothing missing can be cached', () => {
+  assert.doesNotMatch(readFileSync('dist/_headers', 'utf8'), /cache-control/i)
 })
 
 // Without this page the host answers a missing script with the home page, and browsers cache that as the script.

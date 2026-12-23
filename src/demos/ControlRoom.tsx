@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { orderTotal } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
 import { DemoFrame } from './DemoFrame'
@@ -14,6 +15,13 @@ export function ControlRoom() {
   const { order, markReady } = useOrder()
   const ready = order.status === 'ready'
   const total = orderTotal(order)
+  const readyLabel = useRef<HTMLElement>(null)
+  const pressed = useRef(false)
+  // The button disappears when pressed, so hand its focus to what replaces it.
+  useEffect(() => {
+    if (ready && pressed.current) readyLabel.current?.focus({ preventScroll: true })
+    pressed.current = false
+  }, [ready])
   const bars = SALES.map((value, i) => (i === SALES.length - 1 ? value + total : value))
 
   return (
@@ -28,7 +36,9 @@ export function ControlRoom() {
         <ul className={styles.orders}>
           <li data-live="true">
             <span><strong>#{order.number}</strong> <span>{dishNames(order)}</span></span>
-            {ready ? <em>Ready</em> : <button type="button" onClick={markReady}>Mark ready</button>}
+            {ready
+              ? <em ref={readyLabel} tabIndex={-1}>Ready</em>
+              : <button type="button" onClick={() => { pressed.current = true; markReady() }}>Mark ready</button>}
           </li>
           <li><span><strong>#1041</strong> <span>2 bowls</span></span><em>Cooking</em></li>
           <li><span><strong>#1040</strong> <span>1 bowl</span></span><em>Cooking</em></li>

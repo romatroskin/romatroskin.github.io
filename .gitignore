@@ -28,3 +28,6 @@ dist-ssr
 coverage/
 *.coverage
 .nyc_output/
+
+# Cloudflare local cache
+.wrangler/

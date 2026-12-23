@@ -60,6 +60,13 @@ describe('FilmProvider', () => {
     act(() => { setViewport(400, 720); window.dispatchEvent(new Event('resize')); vi.runAllTimers() })
     expect(api.positionRef.current).toBe(before)
   })
+  it('keeps the same resting points when only the address bar moves on a wide touch screen', () => {
+    setViewport(1000, 800)
+    mount()
+    const before = api.anchorOf('engine')
+    act(() => { setViewport(1000, 720); window.dispatchEvent(new Event('resize')); vi.runAllTimers() })
+    expect(api.anchorOf('engine')).toBe(before)
+  })
   it('measures again when the width changes', () => {
     mount()
     tops.engine = 5000
@@ -72,6 +79,19 @@ describe('FilmProvider', () => {
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: api.anchorOf('engine') }))
     expect(location.hash).toBe('#engine')
     expect(screen.getByRole('heading', { name: 'engine' })).toHaveFocus()
+  })
+  it.each([
+    ['a second click', () => api.goToStop('contact')],
+    ['the Back button', () => window.dispatchEvent(new Event('popstate'))],
+  ])('never stays black when %s interrupts a long jump', (_, interrupt) => {
+    const { container } = mount()
+    scrollTo.mockImplementation(({ top }: { top: number }) => scroll(top))
+    act(() => api.goToStop('contact'))
+    expect(container.querySelector('.film-cut')).toHaveAttribute('data-cutting', 'true')
+    act(() => { vi.advanceTimersByTime(250) })
+    act(() => { interrupt() })
+    act(() => { vi.advanceTimersByTime(5000) })
+    expect(container.querySelector('.film-cut')).toHaveAttribute('data-cutting', 'false')
   })
   it('honours a deep link on load', () => {
     history.replaceState(null, '', '/#control-room')

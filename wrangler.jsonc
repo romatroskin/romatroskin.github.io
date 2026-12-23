@@ -1,0 +1,9 @@
+{
+  "name": "puffpuff-dev",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // A missing file must be a real 404. Answering with the home page breaks the 3D scene after a release.
+    "not_found_handling": "404-page"
+  }
+}

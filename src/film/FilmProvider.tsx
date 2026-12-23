@@ -50,6 +50,7 @@ export function FilmProvider({ children }: { children: ReactNode }) {
       elements.current.get(id)?.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true })
     }
     clearTimeout(timer.current)
+    setCutting(false) // this may interrupt a jump that is still black
     const from = progressFromScroll(window.scrollY, anchors.current)
     const far = Math.abs(stopIndex(id) - from) > 1.5
     if (instant || prefersReducedMotion()) land('auto')
