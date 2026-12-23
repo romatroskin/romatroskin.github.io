@@ -11,4 +11,5 @@ it.each([['shop', StorefrontStop], ['dashboard', ControlRoomStop]])('the %s lead
   const link = screen.getByRole('link', { name: /Try the full version/ })
   expect(link).toHaveAttribute('href', 'https://ramen.puffpuff.dev/')
   expect(link).toHaveAccessibleName('Try the full version (opens in a new tab)')
+  expect(screen.getByRole('link', { name: 'How we built it' })).toHaveAttribute('href', '/kumo-ramen')
 })

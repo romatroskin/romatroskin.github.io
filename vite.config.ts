@@ -6,6 +6,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 // https://vitejs.dev/config/
 export default defineConfig(({ isSsrBuild }) => ({
   publicDir: isSsrBuild ? false : 'public',
+  // The home page is an app. The Kumo Ramen page is plain HTML with styles and no scripts.
+  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'kumo-ramen.html'] } },
   plugins: [
     react(),
     tsconfigPaths(),

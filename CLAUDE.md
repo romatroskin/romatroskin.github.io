@@ -26,6 +26,8 @@ One page for Puff Puff Dev: websites, web apps and mobile apps for business. Rea
 - `src/experience`: picks `still`, `lite` or `full`. `Backdrop` lazy-loads the scene, retries after a failure, and falls back to `public/stills`.
 - `src/scene`: `cityPlan.ts` places everything, `cameraPath.ts` moves the camera, `set/` draws it, `quality.ts` sets and lowers quality.
 
+`kumo-ramen.html` with `src/work/work.css` is the page about our own demo app at ramen.puffpuff.dev. It is plain HTML without scripts. Its figures are measured: measure again before changing them.
+
 The HTML is prerendered (`scripts/prerender.mjs`), so components must render without `window` and match on hydration.
 
 ## Rules

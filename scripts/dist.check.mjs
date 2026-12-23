@@ -36,9 +36,22 @@ test('publishes only what visitors need', () => {
   assert.ok(!existsSync('dist-ssr'))
 })
 
-test('search engines are given the home page and nothing else', () => {
+test('the Kumo Ramen page stands on its own and says what it is', () => {
+  const page = readFileSync('dist/kumo-ramen.html', 'utf8')
+  assert.match(page, /<title>Kumo Ramen, a working ordering app \| Puff Puff Dev<\/title>/)
+  assert.match(page, /<link rel="canonical" href="https:\/\/puffpuff\.dev\/kumo-ramen" \/>/)
+  assert.match(page, /our own product, not a client/)
+  assert.ok(page.includes('href="https://ramen.puffpuff.dev/"') && page.includes('href="/#contact"'))
+  // Plain HTML: nothing to download but the page, its styles, fonts and pictures.
+  assert.doesNotMatch(page, /<script|modulepreload|<style|\sstyle="|\son\w+="/)
+  for (const [, file] of page.matchAll(/(?:src|href|content)="(?:https:\/\/puffpuff\.dev)?(\/[^"#]+\.\w+)"/g)) assert.ok(existsSync(`dist${file}`), file)
+  for (const [image] of page.matchAll(/<img[^>]*>/g)) assert.match(image, /alt="[^"]*".*width="\d+" height="\d+"/s)
+  assert.ok(html.includes('href="/kumo-ramen"'))
+})
+
+test('search engines are given both pages and nothing else', () => {
   const urls = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
-  assert.deepEqual(urls, ['https://puffpuff.dev/'])
+  assert.deepEqual(urls, ['https://puffpuff.dev/', 'https://puffpuff.dev/kumo-ramen'])
   assert.match(readFileSync('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/puffpuff\.dev\/sitemap\.xml/)
 })
 

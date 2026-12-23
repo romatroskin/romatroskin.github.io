@@ -1,0 +1,184 @@
+@import '../index.css';
+
+.bar,
+main > section {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.bar {
+  padding-block: 0.9rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+main > section {
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+h2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.3rem);
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+p {
+  max-width: 38rem;
+  text-wrap: pretty;
+}
+
+p + p {
+  margin-top: 1rem;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+p.actions {
+  margin-top: 2rem;
+}
+
+/* The two screens stand in front of the shop from the home page. */
+main > .hero {
+  display: grid;
+  gap: 3rem;
+  padding-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.hero h1 {
+  font-size: clamp(1.9rem, 1.2rem + 2.7vw, 3.4rem);
+}
+
+.hero h1 + p {
+  margin-top: 1.25rem;
+  font-size: 1.1em;
+}
+
+.hero-stage {
+  position: relative;
+  padding: 8% 6% 12% 20%;
+  border-radius: 10px;
+  background: url('/stills/storefront-wide.webp') 0 35% / 230%;
+}
+
+.screen {
+  border: 8px solid #10131f;
+  border-radius: 12px;
+}
+
+.phone {
+  position: absolute;
+  bottom: -1.25rem;
+  left: 5%;
+  width: 27%;
+  border: 5px solid #10131f;
+  border-radius: clamp(14px, 2.2vw, 28px);
+}
+
+.split {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.steps {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.steps img {
+  width: 100%;
+  aspect-ratio: 780 / 630;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.steps h3 {
+  margin: 1.25rem 0 0.4rem;
+}
+
+.measured {
+  margin: 0 0 1.25rem;
+}
+
+.measured div,
+.cases li {
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.measured div:first-child,
+.cases li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.measured div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+}
+
+.measured dd {
+  margin: 0;
+  color: var(--cyan);
+  font: 600 1.35rem/1.2 var(--font-display);
+}
+
+.cases h3 {
+  margin-bottom: 0.3rem;
+}
+
+main > .end {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.end h2 + p {
+  margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+  main > .hero {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+  }
+
+  .split {
+    grid-template-columns: 5fr 7fr;
+    gap: 3rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}

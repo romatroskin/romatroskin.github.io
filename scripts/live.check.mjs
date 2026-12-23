@@ -23,7 +23,7 @@ test('sends the security headers', () => {
 test('serves every file the page asks for', async () => {
   const files = [...html.matchAll(/(?:src|href)="(\/[^"#]+)"/g)].map(([, path]) => path)
   assert.ok(files.some((path) => path.endsWith('.js')))
-  for (const path of new Set([...files, '/og-image.png', '/robots.txt'])) {
+  for (const path of new Set([...files, '/og-image.png', '/robots.txt', '/kumo-ramen'])) {
     const reply = await get(path)
     assert.equal(reply.status, 200, path)
     if (path.endsWith('.js')) assert.match(reply.headers.get('content-type'), /javascript/, path)
