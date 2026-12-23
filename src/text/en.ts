@@ -6,7 +6,7 @@ const dishes: Record<DishId, string> = { tonkotsu: 'Tonkotsu', miso: 'Spicy Miso
 
 export const en = {
   stops: copy,
-  description: 'Websites, web apps and mobile apps for business, designed, built and launched by one team.',
+  description: 'Websites, web apps and mobile apps for business, designed, built and launched by one developer.',
   start: 'Start a project',
   see: 'See what we build',
   skip: 'Skip to main content',
@@ -78,6 +78,7 @@ export const en = {
   },
   contact: {
     steps: ['Tell us the problem.', 'See a working first version.', 'Launch and keep improving.'],
+    who: { text: 'You talk to the person who builds it: one developer, 17 years of experience.', link: 'Who you will work with', href: '/about' },
     required: 'required',
     name: 'Name',
     email: 'Email',

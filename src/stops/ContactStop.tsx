@@ -9,9 +9,14 @@ export function ContactStop() {
     <Stop
       id="contact"
       actions={
-        <ol className={styles.steps}>
-          {contact.steps.map((step) => <li key={step}>{step}</li>)}
-        </ol>
+        <>
+          <ol className={styles.steps}>
+            {contact.steps.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <p className={styles.who}>
+            {contact.who.text} <a href={contact.who.href}>{contact.who.link}</a>
+          </p>
+        </>
       }
     >
       <ContactForm />

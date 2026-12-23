@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://puffpuff.dev/</loc></url>
+  <url><loc>https://puffpuff.dev/about</loc></url>
   <url><loc>https://puffpuff.dev/kumo-ramen</loc></url>
   <url><loc>https://puffpuff.dev/websites-and-online-shops</loc></url>
   <url><loc>https://puffpuff.dev/custom-web-apps</loc></url>
   <url><loc>https://puffpuff.dev/mobile-apps</loc></url>
   <url><loc>https://puffpuff.dev/custom-ordering-apps</loc></url>
   <url><loc>https://puffpuff.dev/es/</loc></url>
+  <url><loc>https://puffpuff.dev/es/sobre-mi</loc></url>
   <url><loc>https://puffpuff.dev/es/kumo-ramen</loc></url>
   <url><loc>https://puffpuff.dev/es/sitios-web-y-tiendas-en-linea</loc></url>
   <url><loc>https://puffpuff.dev/es/aplicaciones-web-a-la-medida</loc></url>

@@ -65,6 +65,13 @@ p.actions {
   margin-top: 2rem;
 }
 
+.still {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
 /* The two screens stand in front of the shop from the home page. */
 main > .hero {
   display: grid;

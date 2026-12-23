@@ -5,7 +5,7 @@ export const es: Text = {
   stops: {
     city: {
       title: 'Hacemos el software que mueve tu negocio.',
-      body: 'Sitios web, aplicaciones web y apps móviles, diseñados, construidos y lanzados por un solo equipo.',
+      body: 'Sitios web, aplicaciones web y apps móviles, diseñados, construidos y lanzados por una sola persona.',
     },
     storefront: {
       title: 'Sitios y tiendas que venden.',
@@ -28,7 +28,7 @@ export const es: Text = {
       body: 'Cuéntanos qué necesita tu negocio. Lo leemos y te respondemos en español.',
     },
   },
-  description: 'Sitios web, aplicaciones web y apps móviles para negocios, diseñados, construidos y lanzados por un solo equipo.',
+  description: 'Sitios web, aplicaciones web y apps móviles para negocios, diseñados, construidos y lanzados por una sola persona.',
   start: 'Empieza un proyecto',
   see: 'Mira lo que hacemos',
   skip: 'Ir al contenido principal',
@@ -99,6 +99,7 @@ export const es: Text = {
   },
   contact: {
     steps: ['Cuéntanos el problema.', 'Prueba una primera versión.', 'Lanzamos y seguimos mejorando.'],
+    who: { text: 'Hablas con quien lo construye: una sola persona, 17 años de experiencia.', link: 'Con quién vas a trabajar', href: '/es/sobre-mi' },
     required: 'obligatorio',
     name: 'Nombre',
     email: 'Correo electrónico',

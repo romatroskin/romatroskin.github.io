@@ -4,7 +4,7 @@ export const STOPS: { id: StopId; title: string; body: string }[] = [
   {
     id: 'city',
     title: 'We build the software your business runs on.',
-    body: 'Websites, web apps and mobile apps, designed, built and launched by one team.',
+    body: 'Websites, web apps and mobile apps, designed, built and launched by one developer.',
   },
   {
     id: 'storefront',
