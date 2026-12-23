@@ -1,7 +1,8 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useState, type ComponentType } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useFilm } from '@/film/FilmContext'
 import type { Experience } from './chooseExperience'
+import { Diagnostics } from './Diagnostics'
 import { useExperience } from './ExperienceContext'
 import styles from './Backdrop.module.css'
 
@@ -14,48 +15,70 @@ export interface SceneProps {
 type LoadScene = () => Promise<{ default: ComponentType<SceneProps> }>
 const loadCity: LoadScene = () => import('@/scene/CityCanvas')
 
-/** Runs after the page has painted, so the scene never delays the text. */
-function whenIdle(run: () => void) {
-  if ('requestIdleCallback' in window) {
-    const id = window.requestIdleCallback(run, { timeout: 2000 })
-    return () => window.cancelIdleCallback(id)
+const MAX_RETRIES = 3
+
+/** Runs once the page is visible and has painted, so the scene never delays the text. */
+function whenReady(run: () => void, delay: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const start = () => {
+    if (document.hidden) return
+    document.removeEventListener('visibilitychange', start)
+    timer = setTimeout(run, delay)
   }
-  const id = setTimeout(run, 200)
-  return () => clearTimeout(id)
+  document.addEventListener('visibilitychange', start)
+  start()
+  return () => {
+    document.removeEventListener('visibilitychange', start)
+    clearTimeout(timer)
+  }
 }
 
 export function Backdrop({ load = loadCity }: { load?: LoadScene }) {
   const { activeStop } = useFilm()
   const { experience, live, setLive, giveUp } = useExperience()
   const [Scene, setScene] = useState<ComponentType<SceneProps> | null>(null)
+  const [failures, setFailures] = useState<string[]>([])
   const moving = experience !== 'still'
+  const attempt = failures.length
+
+  // Phones take graphics memory back from background pages, so one failure is not the end.
+  const fail = useCallback(
+    (reason: string) => {
+      setScene(null)
+      setLive(false)
+      // One broken attempt can report itself twice; count it once.
+      setFailures((all) => (all.length === attempt ? [...all, reason] : all))
+    },
+    [attempt, setLive],
+  )
 
   useEffect(() => {
     if (!moving) return
+    if (attempt > MAX_RETRIES) return giveUp()
     let current = true
-    const cancel = whenIdle(() => {
+    const cancel = whenReady(() => {
       load().then(
         (module) => current && setScene(() => module.default),
-        () => current && giveUp(),
+        (error) => current && fail(`download: ${error}`),
       )
-    })
+    }, attempt ? 400 : 150)
     return () => {
       current = false
       cancel()
-      setLive(false)
     }
-  }, [moving, load, giveUp, setLive])
+  }, [moving, load, giveUp, fail, attempt])
 
   return (
     <div className={styles.backdrop} aria-hidden="true" data-testid="backdrop" data-backdrop data-live={live}>
       <div className={styles.still} data-testid="still" data-stop={activeStop} />
       {moving && Scene && (
         <div className={styles.scene}>
-          <ErrorBoundary fallback={null} onError={giveUp}>
-            <Scene experience={experience} onReady={() => setLive(true)} onLost={giveUp} />
+          <ErrorBoundary key={attempt} fallback={null} onError={(error) => fail(`scene: ${error}`)}>
+            <Scene experience={experience} onReady={() => setLive(true)} onLost={() => fail('context lost')} />
           </ErrorBoundary>
         </div>
       )}
+      <Diagnostics experience={experience} live={live} failures={failures} />
     </div>
   )
 }

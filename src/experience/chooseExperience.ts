@@ -14,20 +14,14 @@ export function chooseExperience(env: Environment): Experience {
   return env.coarsePointer || env.width < 900 ? 'lite' : 'full'
 }
 
-let webgl2: boolean | undefined
-function hasWebgl2() {
-  if (webgl2 !== undefined) return webgl2
-  const gl = document.createElement('canvas').getContext('webgl2')
-  gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  return (webgl2 = Boolean(gl))
-}
-
 export function detectEnvironment(): Environment {
   const matches = (query: string) => window.matchMedia(query).matches
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
   return {
     reducedMotion: matches('(prefers-reduced-motion: reduce)'),
-    webgl2: hasWebgl2(),
+    // Only asks whether the browser knows WebGL 2. Opening a trial context can fail for a moment
+    // on a busy phone; if the real one fails, Backdrop deals with it.
+    webgl2: typeof WebGL2RenderingContext !== 'undefined',
     coarsePointer: matches('(pointer: coarse)'),
     width: window.innerWidth,
     saveData: connection?.saveData ?? false,

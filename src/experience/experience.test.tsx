@@ -80,19 +80,67 @@ describe('Backdrop', () => {
   })
 
   it('keeps the page and the order when the scene fails to download', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    render(<Page load={() => Promise.reject(new Error('chunk missing'))} />)
+    const load = vi.fn(() => Promise.reject(new Error('chunk missing')))
+    render(<Page load={load} />)
     await order()
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2), { timeout: 3000 }) // tries again
     await expectStillWithOrder()
   })
 
-  it('returns to the still, with the order, when the graphics context is lost', async () => {
-    let lose = () => {}
-    render(<Page load={async () => ({ default: function Scene({ onReady, onLost }) { useEffect(() => { lose = onLost; onReady() }); return <i data-testid="scene" /> } })} />)
+  /** A scene the test can break, counting how often it is started. */
+  function breakable() {
+    const scene = { started: 0, lose: () => {} }
+    const load = async () => ({
+      default: function Scene({ onReady, onLost }: { onReady: () => void; onLost: () => void }) {
+        useEffect(() => {
+          scene.started++
+          onReady()
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [])
+        useEffect(() => {
+          scene.lose = onLost
+        })
+        return <i data-testid="scene" />
+      },
+    })
+    return { scene, load }
+  }
+
+  it('starts the scene again when the phone takes the graphics context away', async () => {
+    const { scene, load } = breakable()
+    render(<Page load={load} />)
     await screen.findByTestId('scene')
     await order()
-    act(() => lose())
+    act(() => scene.lose())
     await expectStillWithOrder()
-    expect(screen.queryByTestId('scene')).not.toBeInTheDocument()
+    await waitFor(() => expect(scene.started).toBe(2), { timeout: 3000 })
+    expect(screen.getByTestId('backdrop')).toHaveAttribute('data-live', 'true')
+    expect(screen.getByText(/#1043: Spicy Miso/)).toBeInTheDocument()
+  })
+
+  it('waits for the page to be visible before starting again', async () => {
+    const { scene, load } = breakable()
+    render(<Page load={load} />)
+    await screen.findByTestId('scene')
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    act(() => scene.lose())
+    await new Promise((done) => setTimeout(done, 700))
+    expect(scene.started).toBe(1)
+    hidden.mockReturnValue(false)
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => expect(scene.started).toBe(2), { timeout: 3000 })
+  })
+
+  it('stays on the still, with the order, after repeated failures', async () => {
+    const { scene, load } = breakable()
+    render(<Page load={load} />)
+    await order()
+    for (let i = 1; i <= 4; i++) {
+      await waitFor(() => expect(scene.started).toBe(i), { timeout: 3000 })
+      act(() => scene.lose())
+    }
+    await new Promise((done) => setTimeout(done, 700))
+    expect(scene.started).toBe(4)
+    await expectStillWithOrder()
   })
 })
