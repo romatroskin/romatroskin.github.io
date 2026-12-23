@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FpsMeter } from './FpsMeter'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
 import { stopIndex } from '@/film/stops'
 import { CameraRig } from './CameraRig'
-import { QUALITY } from './quality'
+import { FrameWatch, nextQuality, qualityAt } from './quality'
 import { ControlRoom } from './set/ControlRoom'
 import { Effects } from './set/Effects'
 import { Rain } from './set/Rain'
@@ -32,6 +32,15 @@ function Lifecycle({ onReady, onLost }: Pick<SceneProps, 'onReady' | 'onLost'>) 
   return null
 }
 
+function QualityWatch({ onReading }: { onReading: (fps: number) => void }) {
+  const watch = useMemo(() => new FrameWatch(), [])
+  useFrame(() => {
+    const fps = watch.frame(performance.now())
+    if (fps !== null) onReading(fps)
+  })
+  return null
+}
+
 function usePageVisible() {
   const [visible, setVisible] = useState(() => !document.hidden)
   useEffect(() => {
@@ -46,7 +55,8 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
   const visible = usePageVisible()
   const { positionRef, activeStop } = useFilm()
   const filmRef = useRef(positionRef.current ?? 0)
-  const quality = QUALITY[experience]
+  const [level, setLevel] = useState(0)
+  const quality = useMemo(() => qualityAt(experience, level), [experience, level])
   const stop = stopIndex(activeStop)
   const pinned = experience === 'full'
   return (
@@ -54,7 +64,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       flat
       frameloop={visible ? 'always' : 'never'}
       dpr={[1, quality.dpr]}
-      gl={{ antialias: !quality.bloom, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ near: 0.2, far: 1200 }}
     >
       <Sky filmRef={filmRef} />
@@ -72,7 +82,8 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}
-      {location.search.includes('fps') && <FpsMeter label={experience} />}
+      {location.search.includes('fps') && <FpsMeter label={`${experience} level ${level}`} />}
+      <QualityWatch onReading={(fps) => setLevel((now) => nextQuality(now, fps, experience))} />
       <Lifecycle onReady={onReady} onLost={onLost} />
     </Canvas>
   )
