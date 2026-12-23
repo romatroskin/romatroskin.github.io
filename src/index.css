@@ -51,6 +51,16 @@ a {
   cursor: pointer;
 }
 
+/* The longest Spanish button is wider than the smallest phones. */
+@media (max-width: 350px) {
+  .cta,
+  .ghost {
+    padding-block: 0.5rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
 .cta {
   background: var(--amber);
   color: var(--night);
