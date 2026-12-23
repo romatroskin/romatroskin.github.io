@@ -46,6 +46,7 @@ a {
   border: 0;
   border-radius: 6px;
   font: 600 1rem/1 var(--font-text);
+  text-shadow: none;
   white-space: nowrap;
   cursor: pointer;
 }

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { SceneProps } from '@/experience/Backdrop'
+import { useFilm } from '@/film/FilmContext'
+import { CameraRig } from './CameraRig'
+import { QUALITY } from './quality'
+import { Effects } from './set/Effects'
+import { Rain } from './set/Rain'
+import { Signal } from './set/Signal'
+import { Street } from './set/Street'
+import { Towers } from './set/Towers'
 
 function Lifecycle({ onReady, onLost }: Pick<SceneProps, 'onReady' | 'onLost'>) {
   const canvas = useThree((state) => state.gl.domElement)
@@ -27,12 +35,31 @@ function usePageVisible() {
   return visible
 }
 
-export default function CityCanvas({ onReady, onLost }: SceneProps) {
+const HAZE = '#141433'
+
+export default function CityCanvas({ experience, onReady, onLost }: SceneProps) {
   const visible = usePageVisible()
+  const { positionRef } = useFilm()
+  const filmRef = useRef(positionRef.current ?? 0)
+  const quality = QUALITY[experience]
   return (
-    <Canvas frameloop={visible ? 'always' : 'never'}>
-      <color attach="background" args={['#05060f']} />
-      <fogExp2 attach="fog" args={['#0a0c1e', 0.012]} />
+    <Canvas
+      flat
+      frameloop={visible ? 'always' : 'never'}
+      dpr={[1, quality.dpr]}
+      gl={{ antialias: !quality.bloom, powerPreference: 'high-performance' }}
+      camera={{ near: 0.2, far: 700 }}
+    >
+      <color attach="background" args={[HAZE]} />
+      <fogExp2 attach="fog" args={[HAZE, 0.0066]} />
+      {/* Only the wet road is lit; everything else glows by itself. */}
+      <ambientLight intensity={Math.PI} />
+      <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
+      <Towers count={quality.towers} />
+      <Street reflections={quality.reflections} />
+      <Rain count={quality.rain} />
+      <Signal filmRef={filmRef} />
+      {quality.bloom && <Effects />}
       <Lifecycle onReady={onReady} onLost={onLost} />
     </Canvas>
   )

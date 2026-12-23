@@ -1,0 +1,84 @@
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import { seeded } from './cityPlan'
+
+function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  draw(canvas.getContext('2d')!)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+/** 16 by 32 windows. One tile covers TILE world units. */
+export const TILE = { w: 24, h: 48 }
+export function windowTexture() {
+  const texture = paint(512, 1024, (ctx) => {
+    const random = seeded(7)
+    ctx.fillStyle = '#070a18'
+    ctx.fillRect(0, 0, 512, 1024)
+    for (let y = 0; y < 32; y++) {
+      const floorLit = random()
+      for (let x = 0; x < 16; x++) {
+        const lit = random() < (floorLit > 0.8 ? 0.75 : 0.24)
+        const tone = random()
+        ctx.globalAlpha = lit ? 0.35 + random() * 0.65 : 1
+        ctx.fillStyle = !lit ? '#0c1226' : tone > 0.88 ? '#ff5cab' : tone > 0.62 ? '#5fe9ff' : '#cfdcff'
+        ctx.fillRect(x * 32 + 7, y * 32 + 8, 18, 15)
+      }
+    }
+  })
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  return texture
+}
+
+export function glowTexture() {
+  return paint(128, 128, (ctx) => {
+    const glow = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    glow.addColorStop(0, 'rgba(255,255,255,1)')
+    glow.addColorStop(0.18, 'rgba(255,255,255,0.5)')
+    glow.addColorStop(0.5, 'rgba(255,255,255,0.12)')
+    glow.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = glow
+    ctx.fillRect(0, 0, 128, 128)
+  })
+}
+
+export type ScreenKind = 'shop' | 'dashboard' | 'app'
+
+/** Glowing product screens on the towers. Shapes only, so nothing reads as a real client. */
+export function screenTexture(kind: ScreenKind) {
+  return paint(320, 448, (ctx) => {
+    const box = (color: string, x: number, y: number, w: number, h: number, r = 8) => {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, r)
+      ctx.fill()
+    }
+    if (kind === 'dashboard') {
+      box('#06243a', 0, 0, 320, 448, 0)
+      box('#28e7ff', 24, 24, 120, 16)
+      ;[24, 122, 220].forEach((x) => box('#0f4763', x, 60, 76, 60))
+      ;[60, 110, 90, 150, 130, 180, 160].forEach((h, i) => box(i === 5 ? '#ff3d9a' : '#28e7ff', 28 + i * 39, 330 - h, 26, h, 3))
+      ;[352, 384, 416].forEach((y) => box('#0f4763', 24, y, 272, 18))
+    } else if (kind === 'shop') {
+      box('#35103a', 0, 0, 320, 448, 0)
+      box('#ff3d9a', 24, 24, 272, 130)
+      box('#ffd9ec', 44, 92, 130, 16)
+      box('#ffd9ec', 44, 118, 80, 12)
+      ;[[24, 174], [168, 174], [24, 306], [168, 306]].forEach(([x, y]) => {
+        box('#6b2b6d', x, y, 128, 116)
+        box('#ff9fd0', x + 12, y + 88, 70, 12)
+      })
+    } else {
+      box('#101844', 0, 0, 320, 448, 0)
+      box('#6d7bff', 24, 24, 90, 90, 45)
+      box('#dfe4ff', 134, 44, 150, 16)
+      box('#8d99ea', 134, 74, 100, 12)
+      ;[140, 216, 292].forEach((y, i) => box(i === 1 ? '#28e7ff' : '#26327a', 24, y, 272, 60, 14))
+      box('#ff3d9a', 24, 376, 272, 48, 24)
+    }
+  })
+}
