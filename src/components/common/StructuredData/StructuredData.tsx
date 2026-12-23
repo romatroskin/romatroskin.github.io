@@ -8,9 +8,10 @@ export const OrganizationSchema: React.FC = () => {
     "url": "https://puffpuff.dev/",
     "logo": "https://puffpuff.dev/logo.png",
     "sameAs": [
-      "https://github.com/romatroskin"
+      "https://github.com/puffpuffdev",
+      "https://linkedin.com/company/puffpuffdev"
     ],
-    "description": "Turning your ideas into polished software that users love."
+    "description": "Websites, web apps and mobile apps for business, designed, built and launched by one team."
   };
 
   return (

@@ -108,7 +108,7 @@ export function ContactForm() {
 
   return (
     <div className={styles.contact}>
-        <form onSubmit={onSubmit} className={styles.form} noValidate>
+        <form action={`https://formspree.io/f/${FORMSPREE_FORM_ID}`} method="POST" onSubmit={onSubmit} className={styles.form} noValidate>
           {/* Name field */}
           <div className={styles.field}>
             <label htmlFor="contact-name">

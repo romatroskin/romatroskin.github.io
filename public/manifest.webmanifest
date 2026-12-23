@@ -1,11 +1,11 @@
 {
   "name": "Puff Puff Dev",
-  "short_name": "PPD",
-  "description": "Turning your ideas into polished software that users love.",
+  "short_name": "Puff Puff Dev",
+  "description": "Websites, web apps and mobile apps for business, designed, built and launched by one team.",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff",
+  "theme_color": "#05060f",
+  "background_color": "#05060f",
   "icons": [
     {
       "src": "/icon-192.png",

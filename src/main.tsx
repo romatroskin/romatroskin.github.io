@@ -1,18 +1,18 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "@/App";
-// import Header from "@/components/ui/Header/Header";
-import "./index.css";
-import { initWebVitals } from "@/performance/vitals";
-import { monitorLongAnimationFrames } from "@/performance/loafMonitor";
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import App from '@/App'
+import './index.css'
+import { monitorLongAnimationFrames } from '@/performance/loafMonitor'
+import { initWebVitals } from '@/performance/vitals'
 
-// Initialize performance monitoring
-initWebVitals();
-monitorLongAnimationFrames();
+if (import.meta.env.DEV) {
+  initWebVitals()
+  monitorLongAnimationFrames()
+}
 
-createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-        {/* <Header /> */}
-        <App />
-    </StrictMode>
-);
+const root = document.getElementById('root')!
+const page = <StrictMode><App /></StrictMode>
+
+// The built page arrives already rendered; the dev server's does not.
+if (root.hasChildNodes()) hydrateRoot(root, page)
+else createRoot(root).render(page)

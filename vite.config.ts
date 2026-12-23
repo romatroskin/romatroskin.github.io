@@ -8,10 +8,13 @@ import viteCompression from 'vite-plugin-compression'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  publicDir: isSsrBuild ? false : 'public',
   plugins: [
     react(),
     tsconfigPaths(),
+    // The rest only shapes the files that get served.
+    ...(isSsrBuild ? [] : [
     visualizer({
       filename: './dist/stats.html',
       open: false,
@@ -64,6 +67,7 @@ export default defineConfig({
       // Skip SVG optimization (already optimized)
       svg: false,
     })
+    ])
   ],
   // base: '/romatroskin.github.io',
   test: {
@@ -81,4 +85,4 @@ export default defineConfig({
       '@': '/src'
     }
   }
-})
+}))
