@@ -67,7 +67,16 @@ test('every page has its own title and description', () => {
 test('the pages say only what is true', () => {
   assert.match(pages['kumo-ramen'], /our own product, not a client/)
   assert.ok(pages['kumo-ramen'].includes('href="https://ramen.puffpuff.dev/"'))
-  for (const name of PAGES.slice(1)) assert.match(pages[name], /Projects start from \$500/, name)
+  const prices = {
+    'websites-and-online-shops': ['$1,500', '$3,000'],
+    'custom-web-apps': ['$500', '$5,000'],
+    'mobile-apps': ['$500', '$8,000'],
+    'custom-ordering-apps': ['$500', '$5,000'],
+  }
+  for (const [name, expected] of Object.entries(prices)) {
+    assert.deepEqual([...new Set(pages[name].match(/\$[\d,]*\d/g))].sort(), expected.sort(), name)
+    if (expected.includes('$500')) assert.match(pages[name], /we take the \$500 off the full price/, name)
+  }
 })
 
 test('the home page leads to the others', () => {
