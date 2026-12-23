@@ -3,12 +3,17 @@ import { FpsMeter } from './FpsMeter'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
+import { stopIndex } from '@/film/stops'
 import { CameraRig } from './CameraRig'
 import { QUALITY } from './quality'
+import { ControlRoom } from './set/ControlRoom'
 import { Effects } from './set/Effects'
 import { Rain } from './set/Rain'
+import { RainPhone } from './set/RainPhone'
+import { ServerHall } from './set/ServerHall'
 import { Shop } from './set/Shop'
 import { Signal } from './set/Signal'
+import { Sky, Sunrise } from './set/Sunrise'
 import { Street } from './set/Street'
 import { Towers } from './set/Towers'
 
@@ -37,29 +42,33 @@ function usePageVisible() {
   return visible
 }
 
-const HAZE = '#141433'
-
 export default function CityCanvas({ experience, onReady, onLost }: SceneProps) {
   const visible = usePageVisible()
-  const { positionRef } = useFilm()
+  const { positionRef, activeStop } = useFilm()
   const filmRef = useRef(positionRef.current ?? 0)
   const quality = QUALITY[experience]
+  const stop = stopIndex(activeStop)
+  const pinned = experience === 'full'
   return (
     <Canvas
       flat
       frameloop={visible ? 'always' : 'never'}
       dpr={[1, quality.dpr]}
       gl={{ antialias: !quality.bloom, powerPreference: 'high-performance' }}
-      camera={{ near: 0.2, far: 700 }}
+      camera={{ near: 0.2, far: 1200 }}
     >
-      <color attach="background" args={[HAZE]} />
-      <fogExp2 attach="fog" args={[HAZE, 0.0066]} />
+      <Sky filmRef={filmRef} />
       {/* Only the wet road is lit; everything else glows by itself. */}
       <ambientLight intensity={Math.PI} />
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
       <Towers count={quality.towers} />
       <Street reflections={quality.reflections} />
-      <Shop pinned={experience === 'full'} />
+      {/* Only what the camera is at, or about to reach, exists. */}
+      {stop <= 2 && <Shop pinned={pinned} />}
+      {stop >= 1 && stop <= 3 && <ServerHall />}
+      {stop >= 2 && stop <= 4 && <ControlRoom />}
+      {stop >= 3 && <RainPhone pinned={pinned} />}
+      {stop >= 3 && <Sunrise filmRef={filmRef} />}
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}

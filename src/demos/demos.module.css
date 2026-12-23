@@ -358,6 +358,7 @@
   .demo button { min-height: 54px; }
   .shop { height: 460px; }
   .dashboard { height: 500px; }
+  .dashboard button { min-height: 58px; }
   .phone { height: 640px; }
   .panels { grid-template-columns: 1.1fr 1fr; }
 }

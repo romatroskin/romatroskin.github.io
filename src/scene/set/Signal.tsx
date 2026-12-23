@@ -16,8 +16,10 @@ export function Signal({ filmRef, bloom }: { filmRef: RefObject<number>; bloom: 
   useFrame(({ clock }) => {
     const breathe = Math.sin(clock.elapsedTime * 0.9) * 0.03
     lights.current!.children.forEach((light, i) => {
-      const { eye } = cameraAt(filmRef.current! + LEAD + breathe - i * 0.009, 1.6)
-      light.position.set(eye.x, eye.y - 1.1, eye.z)
+      const at = filmRef.current! + LEAD + breathe - i * 0.009
+      const { eye } = cameraAt(at, 1.6)
+      const beyond = Math.max(0, at - 5) // past the last stop it flies on towards the sunrise
+      light.position.set(eye.x + beyond * 30, eye.y - 1.1 + beyond * 22, eye.z - beyond * 190)
     })
   })
   return (

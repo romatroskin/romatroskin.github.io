@@ -72,7 +72,7 @@ const HERO_TUBES: Box[] = [
   { x: 16.6, y: 60, z: -149.2, w: 0.3, h: 86, d: 0.3 },
 ]
 
-const SCREENS: { kind: ScreenKind; x: number; y: number; z: number; h: number }[] = [
+const BILLBOARDS: { kind: ScreenKind; x: number; y: number; z: number; h: number }[] = [
   { kind: 'dashboard', x: 13.4, y: 27, z: 14, h: 13 },
   { kind: 'shop', x: -13.6, y: 24, z: -8, h: 12 },
   { kind: 'app', x: 13.6, y: 19, z: -34, h: 12 },
@@ -103,7 +103,7 @@ export function Towers({ count }: { count: number }) {
       <Boxes boxes={HERO_WALLS} material={walls} />
       <Boxes boxes={neon} material={light} colors={NEON} />
       <Boxes boxes={HERO_TUBES} material={light} colors={HERO_NEON} />
-      {SCREENS.map(({ kind, x, y, z, h }) => (
+      {BILLBOARDS.map(({ kind, x, y, z, h }) => (
         <group key={`${x},${z}`} position={[x, y, z]}>
           <mesh>
             <planeGeometry args={[h * 0.714, h]} />

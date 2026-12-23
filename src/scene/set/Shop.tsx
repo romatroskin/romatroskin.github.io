@@ -1,12 +1,10 @@
 import { useMemo } from 'react'
 import { AdditiveBlending } from 'three'
-import { PANEL_SIZE } from '@/film/quads'
+import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
 import { glowTexture, SHOP_WALL, shopScreenTexture, signTexture } from '../textures'
 
-const PX_PER_UNIT = 115
-const WIDTH = PANEL_SIZE.storefront.width / PX_PER_UNIT
-const HEIGHT = PANEL_SIZE.storefront.height / PX_PER_UNIT
+const { position, yaw, width: WIDTH, height: HEIGHT } = SCREENS.storefront
 
 /** Kumo Ramen's front. Faces the avenue; local +x runs along the wall, to the viewer's right. */
 export function Shop({ pinned }: { pinned: boolean }) {
@@ -14,7 +12,7 @@ export function Shop({ pinned }: { pinned: boolean }) {
   const sign = useMemo(signTexture, [])
   const screen = useMemo(shopScreenTexture, [])
   return (
-    <group position={[12.4, 0, -60]} rotation-y={-Math.PI / 2}>
+    <group position={[position[0], 0, position[2]]} rotation-y={yaw}>
       {/* Building */}
       <mesh position={[-1, 5, -3.2]}>
         <boxGeometry args={[25, 10, 6]} />
@@ -61,7 +59,7 @@ export function Shop({ pinned }: { pinned: boolean }) {
         <boxGeometry args={[WIDTH + 0.4, 0.07, 0.07]} />
         <meshBasicMaterial color="#ff3d9a" />
       </mesh>
-      <ScreenAnchor stop="storefront" width={WIDTH} height={HEIGHT} position={[0, 3.3, 0]}>
+      <ScreenAnchor stop="storefront" width={WIDTH} height={HEIGHT} position={[0, position[1], 0]}>
         <mesh>
           <planeGeometry args={[WIDTH, HEIGHT]} />
           {/* Dimmed, or its glow would wash out the street. Darker still where the demo card sits in front of it. */}

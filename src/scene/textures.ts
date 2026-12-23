@@ -12,9 +12,18 @@ function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext
   return texture
 }
 
+/** Sets come and go as the camera moves; each texture is drawn once and kept. */
+function once<A extends string | void, T>(make: (key: A) => T) {
+  const made = new Map<A, T>()
+  return (key: A) => {
+    if (!made.has(key)) made.set(key, make(key))
+    return made.get(key)!
+  }
+}
+
 /** 16 by 32 windows. One tile covers TILE world units. */
 export const TILE = { w: 24, h: 48 }
-export function windowTexture() {
+export const windowTexture = once(() => {
   const texture = paint(512, 1024, (ctx) => {
     const random = seeded(7)
     ctx.fillStyle = '#070a18'
@@ -32,13 +41,13 @@ export function windowTexture() {
   })
   texture.wrapS = texture.wrapT = RepeatWrapping
   return texture
-}
+})
 
 /**
  * A soft white dot. Built from raw values because a canvas stores faint pixels
  * too coarsely, which shows up as coloured specks on some phones.
  */
-export function glowTexture() {
+export const glowTexture = once(() => {
   const size = 128
   const data = new Uint8Array(size * size * 4).fill(255)
   for (let y = 0; y < size; y++) {
@@ -53,12 +62,12 @@ export function glowTexture() {
   texture.generateMipmaps = true
   texture.needsUpdate = true
   return texture
-}
+})
 
 export type ScreenKind = 'shop' | 'dashboard' | 'app'
 
 /** Glowing product screens on the towers. Shapes only, so nothing reads as a real client. */
-export function screenTexture(kind: ScreenKind) {
+export const screenTexture = once((kind: ScreenKind) => {
   return paint(320, 448, (ctx) => {
     const box = (color: string, x: number, y: number, w: number, h: number, r = 8) => {
       ctx.fillStyle = color
@@ -90,10 +99,10 @@ export function screenTexture(kind: ScreenKind) {
       box('#ff3d9a', 24, 376, 272, 48, 24)
     }
   })
-}
+})
 
 /** The shop's screen as seen from a distance, before the real demo takes over. */
-export function shopScreenTexture() {
+export const shopScreenTexture = once(() => {
   return paint(720, 460, (ctx) => {
     ctx.fillStyle = '#fff4e0'
     ctx.fillRect(0, 0, 720, 460)
@@ -109,10 +118,10 @@ export function shopScreenTexture() {
       ctx.fill()
     })
   })
-}
+})
 
 export const SHOP_WALL = '#170f1c'
-export function signTexture() {
+export const signTexture = once(() => {
   return paint(1024, 192, (ctx) => {
     ctx.fillStyle = SHOP_WALL
     ctx.fillRect(0, 0, 1024, 192)
@@ -125,4 +134,37 @@ export function signTexture() {
     ctx.fillText('KUMO RAMEN', 512, 98, 960)
     ctx.fillText('KUMO RAMEN', 512, 98, 960)
   })
-}
+})
+
+export const rackTexture = once(() => {
+  const texture = paint(256, 512, (ctx) => {
+    const random = seeded(21)
+    ctx.fillStyle = '#080c1c'
+    ctx.fillRect(0, 0, 256, 512)
+    for (let y = 0; y < 16; y++) {
+      ctx.fillStyle = '#121a36'
+      ctx.fillRect(10, y * 32 + 4, 236, 24)
+      for (let x = 0; x < 11; x++) {
+        const tone = random()
+        if (tone < 0.35) continue
+        ctx.fillStyle = tone > 0.92 ? '#ff3d9a' : tone > 0.6 ? '#28e7ff' : '#2b6f9c'
+        ctx.fillRect(22 + x * 19, y * 32 + 13, 9, 6)
+      }
+    }
+  })
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  return texture
+})
+
+/** A white label on black, for additive light. */
+export const labelTexture = once((text: string) =>
+  paint(512, 96, (ctx) => {
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.font = "600 58px Unbounded, 'Arial Black', sans-serif"
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#fff'
+    ctx.fillText(text, 256, 50, 490)
+  }),
+)
