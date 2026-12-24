@@ -1,18 +1,21 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, type Group } from 'three'
+import { AdditiveBlending, DoubleSide, MathUtils, type Group, type MeshBasicMaterial } from 'three'
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
-import { glowTexture, screenTexture } from '../textures'
+import { glowTexture, idleTexture, screenTexture } from '../textures'
 
 const { position, yaw, width, height } = SCREENS['control-room']
 const FLOOR = 19.6
 
 /** A deck high inside the tower, with the dashboard projected above its console. */
-export function ControlRoom() {
+export function ControlRoom({ pinned }: { pinned: boolean }) {
+  const board = useRef<MeshBasicMaterial>(null)
   const rings = useRef<Group>(null)
   const glow = glowTexture()
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
+    // The dashboard opens on the board as the camera arrives; the logo must not shine through it
+    board.current!.color.setScalar(pinned ? 0.12 + 0.88 * MathUtils.smoothstep(camera.position.z - position[2], 19, 27) : 1)
     rings.current!.children.forEach((ring, i) => (ring.rotation.z += delta * (i % 2 ? -0.12 : 0.08)))
   })
   return (
@@ -37,7 +40,7 @@ export function ControlRoom() {
       <ScreenAnchor stop="control-room" width={width} height={height} position={position} rotation={[0, yaw, 0]}>
         <mesh>
           <planeGeometry args={[width, height]} />
-          <meshBasicMaterial color="#0b2f45" transparent opacity={0.85} />
+          <meshBasicMaterial ref={board} map={idleTexture('board')} transparent opacity={0.92} />
         </mesh>
         {[-1, 1].map((side) => (
           <mesh key={side} position={[(side * (width + 0.3)) / 2, 0, 0]}>

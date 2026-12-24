@@ -82,7 +82,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       {/* Only what the camera is at, or about to reach, exists. */}
       {stop <= 2 && <Shop pinned={pinned} mirrored={!quality.reflections} fine={quality.dpr > 1.25} />}
       {stop >= 1 && stop <= 3 && <ServerHall fine={quality.dpr > 1.25} mirrored={quality.reflections} />}
-      {stop >= 2 && stop <= 4 && <ControlRoom />}
+      {stop >= 2 && stop <= 4 && <ControlRoom pinned={pinned} />}
       {stop >= 3 && stop <= 5 && <RainPhone pinned={pinned} />}
       {/* Where the film plays in the page instead, a second watch behind it would only distract. */}
       {stop >= 4 && pinned && roomy && <WatchScreen filmRef={filmRef} />}

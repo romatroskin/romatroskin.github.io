@@ -362,3 +362,35 @@ export const labelTexture = once((text: string) =>
     ctx.fillText(text, 256, 50, 490)
   }),
 )
+
+/** The logo, as in public/logo.svg: 50 by 80, standing on its middle. */
+function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, height: number) {
+  ctx.save()
+  ctx.translate(x - (height * 25) / 80, y - height / 2)
+  ctx.scale(height / 80, height / 80)
+  ctx.fillStyle = '#ffb347'
+  ctx.fill(new Path2D('M30 10h5a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5h-5z'))
+  ctx.strokeStyle = '#fff'
+  ctx.lineWidth = 10
+  ctx.stroke(new Path2D('M25 0v80M25 75H15A10 10 0 0 1 5 65V43a10 10 0 0 1 10-10h10M25 5h10a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H25'))
+  ctx.restore()
+}
+
+/** What a big screen shows until its demo opens on it: our logo, on the phone under the time. */
+export const idleTexture = once((screen: 'board' | 'phone') => {
+  const phone = screen === 'phone'
+  const [width, height] = phone ? [512, 1040] : [1024, 576]
+  return paint(width, height, (ctx) => {
+    const light = ctx.createLinearGradient(0, 0, 0, height)
+    light.addColorStop(0, phone ? '#141c44' : '#0b2f45')
+    light.addColorStop(1, phone ? '#2b2468' : '#0a2136')
+    ctx.fillStyle = light
+    ctx.fillRect(0, 0, width, height)
+    drawLogo(ctx, width / 2, height * (phone ? 0.55 : 0.4), phone ? 270 : 250)
+    ctx.fillStyle = '#fff'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `500 ${phone ? 104 : 64}px Unbounded, 'Arial Black', sans-serif`
+    ctx.fillText(phone ? '19:42' : 'Puff Puff Dev', width / 2, height * (phone ? 0.16 : 0.78))
+  })
+})

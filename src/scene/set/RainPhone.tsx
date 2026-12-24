@@ -5,7 +5,7 @@ import { AdditiveBlending, Color, type Sprite } from 'three'
 import { useOrder } from '@/order/OrderContext'
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
-import { glowTexture } from '../textures'
+import { glowTexture, idleTexture } from '../textures'
 
 const { position, yaw, width, height } = SCREENS.phone
 
@@ -33,7 +33,7 @@ export function RainPhone({ pinned }: { pinned: boolean }) {
       <ScreenAnchor stop="phone" width={width} height={height} position={position} rotation={[0, yaw, 0]}>
         <mesh>
           <planeGeometry args={[width * 0.94, height * 0.96]} />
-          <meshBasicMaterial color={pinned ? '#121a3c' : '#1c2a5e'} />
+          <meshBasicMaterial map={idleTexture('phone')} color={pinned ? '#d8d8e4' : '#ffffff'} />
         </mesh>
       </ScreenAnchor>
       {[1.7, 2.5, 3.6].map((radius) => (
