@@ -1,4 +1,5 @@
-import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three'
+import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three'
+import { track } from './arrivals'
 import { seeded } from './cityPlan'
 
 function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
@@ -11,6 +12,17 @@ function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext
   texture.anisotropy = 8
   return texture
 }
+
+const coming = new WeakMap<Texture, Promise<unknown>>()
+function picture(url: string) {
+  let texture!: Texture
+  const arrival = track(new Promise((ok, fail) => { texture = new TextureLoader().load(url, ok, undefined, fail) }))
+  arrival.catch(() => {})
+  coming.set(texture, arrival)
+  return texture
+}
+/** A shape without its pictures is a black box, so shapes wait for this. */
+export const arrived = (...textures: Texture[]) => Promise.all(textures.map((texture) => coming.get(texture)))
 
 /** Sets come and go as the camera moves; each texture is drawn once and kept. */
 function once<A extends string | void, T>(make: (key: A) => T) {
@@ -66,7 +78,7 @@ export const glowTexture = once(() => {
 
 /** A picture from public/city, 500 by 700. */
 export const screenTexture = once((name: string) => {
-  const texture = new TextureLoader().load(`/city/${name}.webp`)
+  const texture = picture(`/city/${name}.webp`)
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   return texture
@@ -74,26 +86,26 @@ export const screenTexture = once((name: string) => {
 
 /** Baked in Blender: light, relief and tiles for the ramen shop and its street. See render/. */
 export const kumoTexture = once((file: string) => {
-  const texture = new TextureLoader().load(`/city/kumo/${file}`)
+  const texture = picture(`/city/kumo/${file}`)
   texture.anisotropy = 4
   if (!file.startsWith('relief')) texture.colorSpace = SRGBColorSpace
   return texture
 })
 export const streetTexture = once((file: string) => {
-  const texture = new TextureLoader().load(`/city/street/${file}`)
+  const texture = picture(`/city/street/${file}`)
   texture.anisotropy = 4
   texture.colorSpace = SRGBColorSpace
   return texture
 })
 /** Roof equipment and the data hall: `towers/roofs.webp`, `hall/hall.webp`. */
 export const bakedTexture = once((file: string) => {
-  const texture = new TextureLoader().load(`/city/${file}`)
+  const texture = picture(`/city/${file}`)
   texture.anisotropy = 4
   texture.colorSpace = SRGBColorSpace
   return texture
 })
 export const groundTexture = once((tile: 'asphalt' | 'paving' | 'wall') => {
-  const texture = new TextureLoader().load(`/city/kumo/${tile}.webp`)
+  const texture = picture(`/city/kumo/${tile}.webp`)
   texture.wrapS = texture.wrapT = RepeatWrapping
   texture.anisotropy = 8
   return texture

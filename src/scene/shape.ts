@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { BufferAttribute, BufferGeometry } from 'three'
+import { BufferAttribute, BufferGeometry, type Texture } from 'three'
+import { track } from './arrivals'
+import { arrived } from './textures'
 
 export interface ShapePlan<Part extends string> {
   min: number[]
@@ -56,22 +58,23 @@ const loading = new Map<string, Promise<unknown>>()
 function load<Part extends string>(url: string, plan: ShapePlan<Part>) {
   let shapes = loading.get(url) as Promise<Shapes<Part>> | undefined
   if (!shapes) {
-    shapes = open(url).then((data) => unpack(data, plan))
+    shapes = track(open(url).then((data) => unpack(data, plan)))
     shapes.catch(() => loading.delete(url))
     loading.set(url, shapes)
   }
   return shapes
 }
 
-/** Undefined until the file is here; if it never comes, the plain stand-in stays. */
-export function useShapes<Part extends string>(url: string, plan: ShapePlan<Part>) {
+/** Undefined until the file and the pictures on it are here; if one never comes, the plain stand-in stays. */
+export function useShapes<Part extends string>(url: string, plan: ShapePlan<Part>, ...pictures: Texture[]) {
   const [shapes, setShapes] = useState<Shapes<Part>>()
+  const [needed] = useState(pictures) // chosen once, like the shapes
   useEffect(() => {
     let here = true
-    load(url, plan).then((loaded) => here && setShapes(loaded), () => {})
+    Promise.all([load(url, plan), arrived(...needed)]).then(([loaded]) => here && setShapes(loaded), () => {})
     return () => {
       here = false
     }
-  }, [url, plan])
+  }, [url, plan, needed])
   return shapes
 }

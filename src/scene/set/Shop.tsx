@@ -13,8 +13,8 @@ const WINDOWS = [-10.4, -7.4, -4.9]
 
 /** Kumo Ramen, modeled and lit in Blender. Faces the avenue; local +x runs along the wall, to the viewer's right. */
 export function Shop({ pinned, mirrored, fine }: { pinned: boolean; mirrored: boolean; fine: boolean }) {
-  const shape = useShapes('/city/kumo/shop.bin', plan)
   const [size] = useState(fine ? '' : '-small') // chosen once, so a drop in quality never loads the pictures twice
+  const shape = useShapes('/city/kumo/shop.bin', plan, kumoTexture(`front${size}.webp`), kumoTexture(`room${size}.webp`), kumoTexture(`relief${size}.avif`))
   const look = useMemo(() => {
     const front = kumoTexture(`front${size}.webp`)
     const room = kumoTexture(`room${size}.webp`)

@@ -71,8 +71,8 @@ function flicker(shader: WebGLProgramParametersWithUniforms, time: { value: numb
 export function ServerHall({ fine, mirrored }: { fine: boolean; mirrored: boolean }) {
   const { engine } = useText()
   const nodes = useRef<Group>(null)
-  const shapes = useShapes('/city/hall/hall.bin', plan)
   const [size] = useState(fine ? '' : '-small')
+  const shapes = useShapes('/city/hall/hall.bin', plan, bakedTexture(`hall/hall${size}.webp`))
   const [time] = useState(() => ({ value: 0 }))
   const look = useMemo(() => {
     const map = bakedTexture(`hall/hall${size}.webp`)

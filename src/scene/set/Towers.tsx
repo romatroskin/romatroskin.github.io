@@ -114,7 +114,7 @@ function Kits({ shape, material, at }: { shape: BufferGeometry; material: MeshBa
 
 /** Tanks, air units, stair houses and a rooftop dinner, modeled and lit in Blender (render/roofs.py). */
 function Roofs({ parts, fine }: { parts: Part[]; fine: boolean }) {
-  const shapes = useShapes('/city/towers/roofs.bin', plan)
+  const shapes = useShapes('/city/towers/roofs.bin', plan, bakedTexture(`towers/roofs${fine ? '' : '-small'}.webp`))
   const material = useMemo(() => new MeshBasicMaterial({ map: bakedTexture(`towers/roofs${fine ? '' : '-small'}.webp`), side: DoubleSide }), [fine])
   useEffect(() => () => material.dispose(), [material])
   const kits = useMemo(() => {

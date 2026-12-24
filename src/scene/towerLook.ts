@@ -1,3 +1,4 @@
+import { track } from './arrivals'
 import { Color, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, Vector3, type WebGLProgramParametersWithUniforms } from 'three'
 import { groundTexture } from './textures'
 
@@ -45,6 +46,10 @@ function sheet(url: string, across: number, channels: number, plain: number[]) {
     texture.image = { data, width: size, height: size, depth: LAYERS }
     settle()
   }
+  track(new Promise((ok, fail) => {
+    image.addEventListener('load', ok)
+    image.addEventListener('error', fail)
+  })).catch(() => {})
   image.src = url
   return texture
 }

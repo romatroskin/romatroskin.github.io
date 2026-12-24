@@ -30,8 +30,8 @@ function Copies({ shape, material, fronts }: { shape: BufferGeometry; material: 
 
 /** The shops along the avenue, modeled and lit in Blender like the ramen shop. Until they arrive, `children` stands in. */
 export function Neighbors({ fronts, mirrored, fine, children }: { fronts: Front[]; mirrored: boolean; fine: boolean; children: React.ReactNode }) {
-  const shapes = useShapes('/city/street/shops.bin', plan)
   const [size] = useState(fine ? '' : '-small')
+  const shapes = useShapes('/city/street/shops.bin', plan, streetTexture(`front${size}.webp`), streetTexture(`room${size}.webp`))
   const look = useMemo(() => {
     const front = streetTexture(`front${size}.webp`)
     const room = streetTexture(`room${size}.webp`)

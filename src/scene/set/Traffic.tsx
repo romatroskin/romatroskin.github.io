@@ -15,8 +15,8 @@ const PAINT = ['#8f96ad', '#c79aa6', '#7fa3b0', '#ffffff']
 export function Traffic({ count, mirrored, fine }: { count: number; mirrored: boolean; fine: boolean }) {
   const group = useRef<Group>(null)
   const glow = glowTexture()
-  const shapes = useShapes('/city/street/shops.bin', plan)
   const [size] = useState(fine ? '' : '-small')
+  const shapes = useShapes('/city/street/shops.bin', plan, streetTexture(`front${size}.webp`))
   const [paint, twin] = useMemo(() => {
     const map = streetTexture(`front${size}.webp`)
     return [PAINT.map((color) => new MeshBasicMaterial({ map, color })), new MeshBasicMaterial({ map, color: '#6a6a78', side: 2 })] as const

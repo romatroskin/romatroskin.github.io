@@ -5,6 +5,7 @@ import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
 import { stopIndex } from '@/film/stops'
 import { useRoomy } from '@/film/useRoomy'
+import { Curtain, expected } from './arrivals'
 import { CameraRig } from './CameraRig'
 import { isMeasuring } from '@/experience/measuring'
 import { FrameWatch, nextQuality, qualityAt } from './quality'
@@ -23,10 +24,9 @@ import { WatchScreen } from './set/WatchScreen'
 
 function Lifecycle({ onReady, onLost }: Pick<SceneProps, 'onReady' | 'onLost'>) {
   const canvas = useThree((state) => state.gl.domElement)
-  const frames = useRef(0)
+  const [curtain] = useState(() => new Curtain())
   useFrame(() => {
-    // The second frame means the first one has been drawn.
-    if (++frames.current === 2) onReady()
+    if (curtain.frame(performance.now(), expected())) onReady()
   })
   useEffect(() => {
     // Removed on unmount, because tearing the canvas down also loses its context.
