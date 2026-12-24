@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
-import { AdditiveBlending, type Sprite } from 'three'
+import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, type Sprite } from 'three'
 import { HERO, seeded } from '../cityPlan'
-import { glowTexture } from '../textures'
+import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, SHOPS } from '../textures'
 
 const ROAD = { length: 700, z: -230 }
 
@@ -13,7 +13,7 @@ function shopfronts() {
   return Array.from({ length: 56 }, (_, i) => {
     const side = i % 2 ? 1 : -1
     const z = 58 - Math.floor(i / 2) * 18
-    return { side, z, h: 5 + random() * 3, color: ['#1d6f86', '#7d2458', '#3c3490', '#24566e'][Math.floor(random() * 4)] }
+    return { side, z, h: 5 + random() * 3, color: ['#1d6f86', '#7d2458', '#3c3490', '#24566e'][Math.floor(random() * 4)], kind: SHOPS[(i * 5 + Math.floor(i / 6)) % SHOPS.length] }
   }).filter(({ side, z }) => {
     const hero = z < HERO.front + 12 && z > HERO.back - 12
     const kumo = side === 1 && z < -48 && z > -74 // the ramen shop stands here
@@ -39,18 +39,27 @@ function Steam({ position, delay }: { position: [number, number, number]; delay:
 
 const VENTS: [number, number, number][] = [[8, 0, -50], [-9, 0, -72], [6, 0, -106], [-6, 0, -300], [7, 0, -318]]
 
+const CABLES: [z: number, y: number][] = [[-84, 11.5], [-96, 12.4], [-109, 11.8], [-121, 13], [-134, 12.2]]
+const sag = (x: number) => (x / 18) ** 2 * 2.2 - 2.2
+
 export function Street({ reflections }: { reflections: boolean }) {
   const shops = useMemo(shopfronts, [])
+  const puddles = useMemo(puddleTexture, [])
   const glow = useMemo(glowTexture, [])
+  const cable = useMemo(() => {
+    const line = new CatmullRomCurve3([-18, -9, 0, 9, 18].map((x) => new Vector3(x, sag(x), 0)))
+    return new TubeGeometry(line, 24, 0.035, 5)
+  }, [])
   return (
     <>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, ROAD.z]}>
         <planeGeometry args={[reflections ? 60 : 600, ROAD.length]} />
         {reflections ? (
           <MeshReflectorMaterial
-            resolution={512}
-            blur={[220, 60]}
-            mixBlur={1.2}
+            resolution={768}
+            blur={[160, 50]}
+            roughnessMap={puddles}
+            mixBlur={1.6}
             mixStrength={1.5}
             mixContrast={1.1}
             mirror={0.97}
@@ -59,18 +68,41 @@ export function Street({ reflections }: { reflections: boolean }) {
             roughness={1}
           />
         ) : (
-          <meshBasicMaterial color="#080b19" />
+          <meshBasicMaterial color="#080b19" transparent opacity={0.8} />
         )}
       </mesh>
-      {shops.map(({ side, z, h, color }) => (
+      {shops.map(({ side, z, h, color, kind }) => (
         <group key={`${side}${z}`} position={[side * 15.5, 0, z]}>
           <mesh position-y={h / 2}>
             <boxGeometry args={[5, h, 15]} />
             <meshBasicMaterial color="#0b1024" />
           </mesh>
-          <mesh position={[side * -2.55, 1.9, 0]} rotation-y={side * -Math.PI / 2}>
-            <planeGeometry args={[12, 2.6]} />
-            <meshBasicMaterial color={color} />
+          <mesh position={[side * -2.55, 2.5, 0]} rotation-y={side * -Math.PI / 2}>
+            <planeGeometry args={[15, 5]} />
+            <meshBasicMaterial map={shopfrontTexture(kind)} />
+          </mesh>
+          {/* Phones cannot afford real reflections: a dark twin hangs upside down under the see-through road */}
+          {!reflections && (
+            <mesh position={[side * -2.55, -2.5, 0]} rotation-y={side * -Math.PI / 2} scale-y={-1}>
+              <planeGeometry args={[15, 5]} />
+              <meshBasicMaterial map={shopfrontTexture(kind)} side={DoubleSide} />
+            </mesh>
+          )}
+          {/* A canopy, and a sign that sticks out over the pavement */}
+          <mesh position={[side * -3.1, 3.66, 0]}>
+            <boxGeometry args={[1.1, 0.1, 14.4]} />
+            <meshBasicMaterial color="#070a16" />
+          </mesh>
+          {kind !== 'CLOSED' && (
+            <mesh position={[side * -3.4, 5.6, 6.2]}>
+              <boxGeometry args={[0.8, 3.7, 0.22]} />
+              <meshBasicMaterial map={bladeTexture(kind)} />
+            </mesh>
+          )}
+          {/* On the roof */}
+          <mesh position={[side * -0.6, h + 0.5, -3]}>
+            <boxGeometry args={[1.8, 1, 2.6]} />
+            <meshBasicMaterial color="#0e1428" />
           </mesh>
           <mesh position={[side * -2.7, h - 0.6, 0]}>
             <boxGeometry args={[0.12, 0.14, 13]} />
@@ -81,6 +113,20 @@ export function Street({ reflections }: { reflections: boolean }) {
             <planeGeometry args={[14, 20]} />
             <meshBasicMaterial map={glow} color={color} transparent opacity={0.35} blending={AdditiveBlending} depthWrite={false} />
           </mesh>
+        </group>
+      ))}
+      {/* Cables over the avenue, with small lamps */}
+      {CABLES.map(([z, y]) => (
+        <group key={z} position={[0, y, z]}>
+          <mesh geometry={cable}>
+            <meshBasicMaterial color="#05070f" />
+          </mesh>
+          {[-9, -4.5, 0, 4.5, 9].map((x) => (
+            <mesh key={x} position={[x, sag(x) - 0.22, 0]}>
+              <sphereGeometry args={[0.07, 10, 8]} />
+              <meshBasicMaterial color="#ffe9d6" />
+            </mesh>
+          ))}
         </group>
       ))}
       {VENTS.map((position, i) => (

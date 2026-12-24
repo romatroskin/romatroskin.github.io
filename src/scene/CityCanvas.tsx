@@ -18,6 +18,7 @@ import { Signal } from './set/Signal'
 import { Sky, Sunrise } from './set/Sunrise'
 import { Street } from './set/Street'
 import { Towers } from './set/Towers'
+import { Traffic } from './set/Traffic'
 import { WatchScreen } from './set/WatchScreen'
 
 function Lifecycle({ onReady, onLost }: Pick<SceneProps, 'onReady' | 'onLost'>) {
@@ -77,6 +78,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
       <Towers count={quality.towers} />
       <Street reflections={quality.reflections} />
+      {stop <= 2 && <Traffic count={quality.cars} />}
       {/* Only what the camera is at, or about to reach, exists. */}
       {stop <= 2 && <Shop pinned={pinned} />}
       {stop >= 1 && stop <= 3 && <ServerHall />}

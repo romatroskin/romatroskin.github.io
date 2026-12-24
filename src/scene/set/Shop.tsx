@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { AdditiveBlending } from 'three'
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
-import { glowTexture, lanternTexture, SHOP_WALL, shopScreenTexture, shopWindowTexture, signTexture } from '../textures'
+import { glowTexture, lanternTexture, screenTexture, SHOP_WALL, shopScreenTexture, shopWindowTexture, signTexture } from '../textures'
 
 const { position, yaw, width: WIDTH, height: HEIGHT } = SCREENS.storefront
 
@@ -18,6 +18,11 @@ export function Shop({ pinned }: { pinned: boolean }) {
       <mesh position={[-1, 5, -3.2]}>
         <boxGeometry args={[25, 10, 6]} />
         <meshBasicMaterial color={SHOP_WALL} />
+      </mesh>
+      {/* The side wall, painted with the shop's own poster */}
+      <mesh position={[11.52, 5, -3.2]} rotation-y={Math.PI / 2}>
+        <planeGeometry args={[5.6, 7.84]} />
+        <meshBasicMaterial map={screenTexture('shop')} color="#8f8f98" />
       </mesh>
       {/* Warm interior seen through the windows left of the screen */}
       {[-10.4, -7.4, -4.9].map((x, i) => (

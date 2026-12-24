@@ -5,10 +5,44 @@ import { screenTexture, TILE, windowTexture, type ScreenKind } from '../textures
 
 const place = new Object3D()
 
-/** Fits the window texture to each tower's real size and lifts the walls near street level with neon spill. */
+/**
+ * Rooms behind the glass, worked out per pixel: a ray from the eye goes through the window and meets a wall,
+ * the floor, a lamp or somebody standing there. The picture supplies the light of each room, and on its own
+ * draws the towers too far away for any of this to show.
+ */
+const ROOMS = `
+  float chance(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  vec3 room(vec2 at, vec3 ray, vec2 size, vec3 light, vec2 id) {
+    float depth = 2.2 + chance(id) * 1.6;
+    vec3 p = vec3(at * size, 0.0);
+    vec3 far = (step(0.0, ray) * vec3(size, depth) - p) / (ray + 1e-5);
+    float t = min(min(far.x, far.y), far.z);
+    vec3 hit = p + ray * t;
+    float deep = hit.z / depth;
+    float shade = t == far.z ? 0.62 : t == far.x ? 0.46 : ray.y > 0.0 ? 0.8 : 0.24;
+    vec3 c = light * shade * (1.0 - deep * 0.35);
+    if (t == far.z) {
+      vec2 w = hit.xy / size;
+      float shelf = chance(id + 3.0);
+      if (shelf > 0.45 && w.y < 0.3 + shelf * 0.35 && abs(w.x - shelf * 0.7 - 0.05) < 0.24) c *= 0.35 + 0.25 * step(0.5, fract(w.y * 7.0));
+      if (shelf < 0.45 && abs(w.x - 0.5) < 0.2 && abs(w.y - 0.6) < 0.13) c *= 0.55 + chance(id + 5.0) * 0.8;
+    }
+    // A lamp under the ceiling
+    vec2 lamp = p.xy + ray.xy * (depth * 0.5 / ray.z) - vec2(size.x * (0.3 + chance(id + 7.0) * 0.4), size.y * 0.86);
+    c += light * 0.9 * exp(-dot(lamp, lamp) * 14.0);
+    // Somebody near the window
+    if (chance(id + 11.0) > 0.74) {
+      vec2 body = p.xy + ray.xy * (0.7 / ray.z) - vec2(size.x * (0.2 + chance(id + 13.0) * 0.6), 0.0);
+      float head = length((body - vec2(0.0, 1.58)) * vec2(1.0, 0.85)) - 0.13;
+      float torso = max(abs(body.x) - 0.25 + 0.12 * smoothstep(1.1, 1.45, body.y), body.y - 1.42);
+      c = mix(vec3(0.015, 0.016, 0.03), c, smoothstep(-0.01, 0.03, min(head, torso)));
+    }
+    return c;
+  }`
+
 function fitWindows(shader: WebGLProgramParametersWithUniforms) {
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vPlace;')
+    .replace('#include <common>', '#include <common>\nvarying vec3 vPlace;\nvarying vec3 vFace;')
     .replace(
       '#include <uv_vertex>',
       `vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
@@ -16,13 +50,48 @@ function fitWindows(shader: WebGLProgramParametersWithUniforms) {
        vec2 windows = vec2(floor(across / ${(TILE.w / 16).toFixed(2)}) / 16.0, floor(size.y / ${(TILE.h / 32).toFixed(2)}) / 32.0);
        vec2 shift = floor(fract(instanceMatrix[3].xz * 0.137) * vec2(16.0, 32.0)) / vec2(16.0, 32.0);
        vMapUv = abs(normal.y) > 0.5 ? vec2(0.001) : uv * windows + shift;
+       vFace = normal;
        vPlace = (instanceMatrix * vec4(position, 1.0)).xyz;`,
     )
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vPlace;')
+    .replace('#include <common>', `#include <common>\nvarying vec3 vPlace;\nvarying vec3 vFace;\n${ROOMS}`)
     .replace(
       '#include <map_fragment>',
       `#include <map_fragment>
+       vec2 cells = vMapUv * vec2(16.0, 32.0);
+       float near = 1.0 - smoothstep(0.03, 0.11, max(fwidth(cells.x), fwidth(cells.y)));
+       if (near > 0.0 && abs(vFace.y) < 0.5) {
+         vec2 id = floor(cells);
+         vec2 f = fract(cells);
+         vec2 pane = (f - vec2(0.125, 0.219)) / vec2(0.75, 0.594); // where the picture has its glass
+         vec3 eye = vPlace - cameraPosition;
+         float slant = max(dot(eye, -vFace), 0.02 * length(eye));
+         vec3 ray = normalize(vec3(dot(eye, cross(vec3(0.0, 1.0, 0.0), vFace)), eye.y, slant));
+         vec3 light = textureLod(map, (id + 0.5) / vec2(16.0, 32.0), 0.0).rgb;
+         float lit = smoothstep(0.03, 0.12, max(light.r, light.b));
+         float soft = max(fwidth(pane.x), fwidth(pane.y));
+         vec2 inside = smoothstep(vec2(0.0), vec2(soft), pane) * smoothstep(vec2(0.0), vec2(soft), 1.0 - pane);
+         float glass = inside.x * inside.y;
+         // Wall: panels, a sill and a little grime
+         vec3 c = vec3(0.012, 0.016, 0.036) * (0.75 + 0.5 * chance(id + 17.0));
+         c *= 1.0 - 0.5 * (step(f.x, 0.02) + step(f.y, 0.025));
+         c += light * lit * 0.1 * smoothstep(0.16, 0.219, f.y) * step(f.y, 0.219) * step(abs(f.x - 0.5), 0.41);
+         if (glass > 0.0) {
+           vec3 behind = room(clamp(pane, 0.0, 1.0), ray, vec2(1.8, 2.3), light, id) * lit;
+           float blind = chance(id + 23.0);
+           float drop = blind > 0.55 ? (blind - 0.5) * 1.5 : 0.0;
+           if (pane.y > 1.0 - drop) behind = light * lit * (0.3 + 0.16 * step(0.35, fract(pane.y * 16.0)));
+           float curtain = step(chance(id + 29.0), 0.35) * step(0.34, abs(pane.x - 0.5));
+           behind = mix(behind, light * lit * (0.26 + 0.1 * sin(pane.x * 90.0)), curtain);
+           // The street in the glass, stronger the flatter the angle
+           float mirror = 0.03 + 0.3 * pow(1.0 - ray.z, 3.0);
+           behind += mix(vec3(0.5, 0.06, 0.28), vec3(0.03, 0.4, 0.55), 0.5 + 0.5 * sin(vPlace.z * 0.21 + vPlace.y * 0.13)) * mirror * (0.6 + 0.4 * sin(pane.x * 3.0 + pane.y * 5.0 + id.y));
+           float bar = step(abs(pane.x - 0.5), 0.018) + step(abs(pane.y - 0.72), 0.014) * step(0.4, chance(id.yy));
+           behind *= 1.0 - 0.85 * min(1.0, bar);
+           c = mix(c, behind, glass);
+         }
+         diffuseColor.rgb = mix(diffuseColor.rgb, c, near);
+       }
        vec3 spill = mix(vec3(0.9, 0.08, 0.42), vec3(0.03, 0.62, 0.8), 0.5 + 0.5 * sin(vPlace.z * 0.045 + sign(vPlace.x)));
        diffuseColor.rgb += spill * 0.16 * exp(-vPlace.y / 9.0);`,
     )
@@ -76,10 +145,10 @@ const BILLBOARDS: { kind: ScreenKind; x: number; y: number; z: number; h: number
   { kind: 'dashboard', x: 13.4, y: 27, z: 14, h: 13 },
   { kind: 'shop', x: -13.6, y: 24, z: -8, h: 12 },
   { kind: 'app', x: 13.6, y: 19, z: -34, h: 12 },
-  { kind: 'dashboard', x: -13.4, y: 30, z: -74, h: 14 },
+  { kind: 'watch', x: -13.4, y: 30, z: -74, h: 14 },
   { kind: 'shop', x: 13.4, y: 33, z: -100, h: 15 },
   { kind: 'app', x: 0, y: 48, z: -149, h: 34 },
-  { kind: 'shop', x: -13.5, y: 18, z: -330, h: 12 },
+  { kind: 'app', x: -13.5, y: 18, z: -330, h: 12 },
   { kind: 'dashboard', x: 13.5, y: 24, z: -352, h: 14 },
 ]
 
@@ -93,7 +162,7 @@ export function Towers({ count }: { count: number }) {
   }, [])
   const light = useMemo(() => new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), [])
   const screens = useMemo(
-    () => ({ shop: screenTexture('shop'), dashboard: screenTexture('dashboard'), app: screenTexture('app') }),
+    () => ({ shop: screenTexture('shop'), dashboard: screenTexture('dashboard'), app: screenTexture('app'), watch: screenTexture('watch') }),
     [],
   )
 
