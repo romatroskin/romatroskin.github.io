@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import type { SceneProps } from '@/experience/Backdrop'
 import { useFilm } from '@/film/FilmContext'
 import { stopIndex } from '@/film/stops'
+import { useRoomy } from '@/film/useRoomy'
 import { CameraRig } from './CameraRig'
 import { isMeasuring } from '@/experience/measuring'
 import { FrameWatch, nextQuality, qualityAt } from './quality'
@@ -61,6 +62,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
   const quality = useMemo(() => qualityAt(experience, level), [experience, level])
   const stop = stopIndex(activeStop)
   const pinned = experience === 'full'
+  const roomy = useRoomy()
   return (
     <Canvas
       flat
@@ -80,7 +82,8 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       {stop >= 1 && stop <= 3 && <ServerHall />}
       {stop >= 2 && stop <= 4 && <ControlRoom />}
       {stop >= 3 && stop <= 5 && <RainPhone pinned={pinned} />}
-      {stop >= 4 && <WatchScreen filmRef={filmRef} />}
+      {/* Where the film plays in the page instead, a second watch behind it would only distract. */}
+      {stop >= 4 && pinned && roomy && <WatchScreen filmRef={filmRef} />}
       {stop >= 5 && <Sunrise filmRef={filmRef} />}
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />

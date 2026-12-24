@@ -1,26 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useExperience } from '@/experience/ExperienceContext'
 import { useFilm } from './FilmContext'
 import { homography } from './filmMath'
 import { onQuad, PANEL_SIZE, type PanelStop } from './quads'
 import { stopIndex } from './stops'
+import { useRoomy } from './useRoomy'
 
-// Below this the pinned demo would shrink its buttons under 44px.
-const ROOMY = '(min-width: 1100px) and (min-height: 640px)'
 const SHOWN = 0.3 // film distance at which the panel is fully visible
 const HIDDEN = 0.5 // and at which it is gone
-
-function useRoomy() {
-  const [roomy, setRoomy] = useState(false)
-  useEffect(() => {
-    const query = window.matchMedia(ROOMY)
-    const update = () => setRoomy(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return roomy
-}
 
 /** Lays a demo exactly over its 3D screen. Anywhere that cannot happen, it is an ordinary block. */
 export function PinnedPanel({ stop, children }: { stop: PanelStop; children: ReactNode }) {
