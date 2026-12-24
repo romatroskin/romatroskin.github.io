@@ -1,61 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AdditiveBlending, BufferAttribute, BufferGeometry, MeshBasicMaterial } from 'three'
+import { AdditiveBlending, MeshBasicMaterial } from 'three'
 import { SCREENS } from '../cityPlan'
 import plan from '../kumo.json'
 import { shopMaterial } from '../relief'
 import { ScreenAnchor } from '../ScreenAnchor'
+import { useShapes } from '../shape'
 import { glowTexture, kumoTexture, SHOP_WALL } from '../textures'
 
 const { position, yaw, width: WIDTH, height: HEIGHT } = SCREENS.storefront
 const LANTERNS = [-11.4, -8.9, -6.2, -3.8, 4.1, 6.4, 9]
 const WINDOWS = [-10.4, -7.4, -4.9]
 
-type Part = keyof typeof plan.parts
-let loading: Promise<Record<Part, BufferGeometry>> | undefined
-
-/** The shop's shape, saved by render/bake.py: packed positions, then picture places, then triangles. */
-function loadShape() {
-  loading ??= fetch('/city/kumo/shop.bin')
-    .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(`shop ${answer.status}`))))
-    .then((data) => {
-      let at = 0
-      const take = (count: number) => {
-        const part = new Uint16Array(data, at, count)
-        at += count * 2
-        return part
-      }
-      const read = (part: Part) => {
-        const { verts, index } = plan.parts[part]
-        const g = new BufferGeometry()
-        const packed = take(verts * 4)
-        const places = new Float32Array(verts * 3)
-        for (let i = 0; i < verts * 3; i++) {
-          const axis = i % 3
-          places[i] = plan.min[axis] + (packed[Math.floor(i / 3) * 4 + axis] / 65535) * (plan.max[axis] - plan.min[axis])
-        }
-        g.setAttribute('position', new BufferAttribute(places, 3))
-        g.setAttribute('uv', new BufferAttribute(take(verts * 2), 2, true))
-        g.setIndex(new BufferAttribute(take(index), 1))
-        at = Math.ceil(at / 4) * 4
-        g.computeBoundingSphere()
-        return g
-      }
-      return { front: read('front'), room: read('room') }
-    })
-  loading.catch(() => (loading = undefined))
-  return loading
-}
-
 /** Kumo Ramen, modeled and lit in Blender. Faces the avenue; local +x runs along the wall, to the viewer's right. */
 export function Shop({ pinned, mirrored, fine }: { pinned: boolean; mirrored: boolean; fine: boolean }) {
-  const [shape, setShape] = useState<Record<Part, BufferGeometry>>()
-  useEffect(() => {
-    let here = true
-    loadShape().then((loaded) => here && setShape(loaded), () => {}) // without it the plain wall stays
-    return () => {
-      here = false
-    }
-  }, [])
+  const shape = useShapes('/city/kumo/shop.bin', plan)
   const [size] = useState(fine ? '' : '-small') // chosen once, so a drop in quality never loads the pictures twice
   const look = useMemo(() => {
     const front = kumoTexture(`front${size}.webp`)

@@ -1,0 +1,66 @@
+{
+  "min": [
+    -7.5500030517578125,
+    -0.06999999284744263,
+    -5.150000095367432
+  ],
+  "max": [
+    7.5500030517578125,
+    7.949999809265137,
+    2.245000123977661
+  ],
+  "parts": {
+    "COFFEE-front": {
+      "verts": 8098,
+      "index": 20970
+    },
+    "COFFEE-room": {
+      "verts": 6166,
+      "index": 13740
+    },
+    "BOOKS-front": {
+      "verts": 11713,
+      "index": 32442
+    },
+    "BOOKS-room": {
+      "verts": 13027,
+      "index": 22575
+    },
+    "REPAIR-front": {
+      "verts": 5466,
+      "index": 14259
+    },
+    "REPAIR-room": {
+      "verts": 5517,
+      "index": 12924
+    },
+    "LAUNDRY-front": {
+      "verts": 5421,
+      "index": 14007
+    },
+    "LAUNDRY-room": {
+      "verts": 2939,
+      "index": 7092
+    },
+    "FLOWERS-front": {
+      "verts": 16443,
+      "index": 36669
+    },
+    "FLOWERS-room": {
+      "verts": 17118,
+      "index": 30594
+    },
+    "CLOSED-front": {
+      "verts": 5857,
+      "index": 15636
+    },
+    "CLOSED-room": {
+      "verts": 72,
+      "index": 102
+    },
+    "CAR-front": {
+      "verts": 5174,
+      "index": 18501
+    }
+  }
+}

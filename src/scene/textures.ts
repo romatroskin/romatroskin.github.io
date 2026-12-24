@@ -79,7 +79,13 @@ export const kumoTexture = once((file: string) => {
   if (!file.startsWith('relief')) texture.colorSpace = SRGBColorSpace
   return texture
 })
-export const groundTexture = once((tile: 'asphalt' | 'paving') => {
+export const streetTexture = once((file: string) => {
+  const texture = new TextureLoader().load(`/city/street/${file}`)
+  texture.anisotropy = 4
+  texture.colorSpace = SRGBColorSpace
+  return texture
+})
+export const groundTexture = once((tile: 'asphalt' | 'paving' | 'wall') => {
   const texture = new TextureLoader().load(`/city/kumo/${tile}.webp`)
   texture.wrapS = texture.wrapT = RepeatWrapping
   texture.anisotropy = 8

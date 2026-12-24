@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, type WebGLProgramParametersWithUniforms } from 'three'
 import { buildTowers, HERO_WALLS, SETBACK, seeded, type Box } from '../cityPlan'
-import { screenTexture, TILE, windowTexture } from '../textures'
+import { groundTexture, screenTexture, TILE, windowTexture } from '../textures'
 
 const place = new Object3D()
 
@@ -42,6 +42,7 @@ const ROOMS = `
   }`
 
 function fitWindows(shader: WebGLProgramParametersWithUniforms) {
+  shader.uniforms.concrete = { value: groundTexture('wall') }
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vPlace;\nvarying vec3 vFace;')
     .replace(
@@ -55,13 +56,14 @@ function fitWindows(shader: WebGLProgramParametersWithUniforms) {
        vPlace = (instanceMatrix * vec4(position, 1.0)).xyz;`,
     )
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying vec3 vPlace;\nvarying vec3 vFace;\n${ROOMS}`)
+    .replace('#include <common>', `#include <common>\nvarying vec3 vPlace;\nvarying vec3 vFace;\nuniform sampler2D concrete;\n${ROOMS}`)
     .replace(
       '#include <map_fragment>',
       `#include <map_fragment>
        vec2 cells = vMapUv * vec2(16.0, 32.0);
        float near = 1.0 - smoothstep(0.03, 0.11, max(fwidth(cells.x), fwidth(cells.y)));
-       if (near > 0.0 && abs(vFace.y) < 0.5) {
+       if (abs(vFace.y) > 0.5) near = 0.0;
+       if (near > 0.0) {
          vec2 id = floor(cells);
          vec2 f = fract(cells);
          vec2 pane = (f - vec2(0.125, 0.219)) / vec2(0.75, 0.594); // where the picture has its glass
@@ -74,9 +76,18 @@ function fitWindows(shader: WebGLProgramParametersWithUniforms) {
          vec2 inside = smoothstep(vec2(0.0), vec2(soft), pane) * smoothstep(vec2(0.0), vec2(soft), 1.0 - pane);
          float glass = inside.x * inside.y;
          // Wall: panels, a sill and a little grime
-         vec3 c = vec3(0.012, 0.016, 0.036) * (0.75 + 0.5 * chance(id + 17.0));
-         c *= 1.0 - 0.5 * (step(f.x, 0.02) + step(f.y, 0.025));
-         c += light * lit * 0.1 * smoothstep(0.16, 0.219, f.y) * step(f.y, 0.219) * step(abs(f.x - 0.5), 0.41);
+         vec3 face = texture2D(concrete, cells * 0.5).rgb;
+         vec3 bump = normalize(vec3((face.rg * 2.0 - 1.0) * 1.4, 1.0));
+         vec3 street = mix(vec3(1.0, 0.16, 0.45), vec3(0.08, 0.62, 0.85), 0.5 + 0.5 * sin(vPlace.z * 0.045 + sign(vPlace.x)));
+         float tone = face.b * (0.8 + 0.4 * chance(id + 17.0));
+         vec3 c = tone * (vec3(0.026, 0.034, 0.074) * max(dot(bump, vec3(0.25, 0.75, 0.6)), 0.0)
+           + street * (0.012 + 0.42 * exp(-vPlace.y / 10.0)) * max(dot(bump, vec3(-0.2, -0.8, 0.56)), 0.0));
+         // The wall is thick: shadow under the lintel, light on the sill and on the wall beside a lit window
+         vec2 rim = max(abs(f - vec2(0.5, 0.516)) - vec2(0.375, 0.297), 0.0);
+         c += tone * light * lit * 0.32 * exp(-length(rim * vec2(1.8, 2.3)) * 16.0) * max(dot(bump, normalize(vec3(-(f - 0.5), 0.5))), 0.0);
+         float sill = smoothstep(0.17, 0.18, f.y) * step(f.y, 0.219) * step(abs(f.x - 0.5), 0.41);
+         c = mix(c, c * 1.5 + light * lit * 0.12, sill);
+         c *= 1.0 - 0.6 * smoothstep(0.17, 0.12, f.y) * smoothstep(0.08, 0.12, f.y) * step(abs(f.x - 0.5), 0.41);
          if (glass > 0.0) {
            vec3 behind = room(clamp(pane, 0.0, 1.0), ray, vec2(1.8, 2.3), light, id) * lit;
            float blind = chance(id + 23.0);
@@ -94,7 +105,7 @@ function fitWindows(shader: WebGLProgramParametersWithUniforms) {
          diffuseColor.rgb = mix(diffuseColor.rgb, c, near);
        }
        vec3 spill = mix(vec3(0.9, 0.08, 0.42), vec3(0.03, 0.62, 0.8), 0.5 + 0.5 * sin(vPlace.z * 0.045 + sign(vPlace.x)));
-       diffuseColor.rgb += spill * 0.16 * exp(-vPlace.y / 9.0);`,
+       diffuseColor.rgb += spill * 0.16 * exp(-vPlace.y / 9.0) * (1.0 - 0.75 * near);`,
     )
 }
 

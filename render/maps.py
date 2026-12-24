@@ -21,3 +21,9 @@ g = relief(h, .55); save('asphalt', np.concatenate([g * .5 + .5, np.ones((S, S, 
 y, x = np.mgrid[0:S, 0:S] / S * 3.6; row = np.floor(y / .6).astype(int); xs = x + (row % 2) * .45; dx = np.minimum(xs % .9, .9 - xs % .9); dy = np.minimum(y % .6, .6 - y % .6); d = np.minimum(dx, dy); joint = np.clip((d - .008) / .02, 0, 1); col = np.floor(xs / .9).astype(int) % 4
 tone = rng.uniform(.55, 1, (6, 4))[row % 6, col]; tilt = rng.uniform(-1, 1, (6, 4, 2))[row % 6, col] * .06
 h = joint * 3 + noise(20, 200, .7) * .35; g = relief(h, .5) + tilt; save('paving', np.concatenate([g * .5 + .5, (joint * tone * (.85 + .1 * np.clip(noise(3, 60, 1), -1, 1)))[..., None]], -1))
+# wall: cast concrete, one 4 by 5 m piece (two windows by two floors), with streaks below the sills
+v, u = np.mgrid[0:S, 0:S] / S * 2; f = np.fft.fftfreq(S) * S
+gx, gy = u % 1, v % 1; seam = np.minimum.reduce([np.minimum(gx, 1 - gx) * 2, np.minimum(gy, 1 - gy) * 2.5]); joint = np.clip((seam - .012) / .025, 0, 1); hole = np.minimum(np.hypot((gx - .5) * 2, (gy - .06) * 2.5), 9); hole = np.clip((hole - .035) / .02, 0, 1)
+fx, fy = np.meshgrid(f, f); a = np.where((np.abs(fx) > 3) & (np.abs(fy) < 7), np.maximum(np.abs(fx), 1) ** -.6, 0); st = np.fft.ifft2(np.fft.fft2(rng.normal(size=(S, S))) * a).real; st = (st - st.mean()) / st.std()
+under = np.clip(1 - np.abs(gx - .5) / .42, 0, 1) ** .3 * (.15 + .85 * np.clip(gy / .2, 0, 1) * (gy < .21)); h = joint * 3 + hole * 2 + noise(16, 240, .9) * .5; g = relief(h, .45)
+save('wall', np.concatenate([g * .5 + .5, (joint * (.3 + .7 * hole) * np.clip(.72 + .07 * noise(4, 60, .9) - .16 * under * np.clip(st, 0, 2) + .05 * noise(40, 300, .4), .15, 1))[..., None]], -1))

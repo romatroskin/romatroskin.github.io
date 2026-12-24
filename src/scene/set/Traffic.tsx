@@ -1,20 +1,30 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, type Group } from 'three'
+import { AdditiveBlending, MeshBasicMaterial, type Group } from 'three'
 import { seeded } from '../cityPlan'
-import { glowTexture } from '../textures'
+import plan from '../neighbors.json'
+import { useShapes } from '../shape'
+import { glowTexture, streetTexture } from '../textures'
 
 const FROM = 64
 const TO = -136 // they turn off before the tower
 const LANE = 5.4
+const PAINT = ['#8f96ad', '#c79aa6', '#7fa3b0', '#ffffff']
 
 /** A few cars, mostly headlights and wet reflections, on the avenue before the tower. */
-export function Traffic({ count }: { count: number }) {
+export function Traffic({ count, mirrored, fine }: { count: number; mirrored: boolean; fine: boolean }) {
   const group = useRef<Group>(null)
   const glow = glowTexture()
+  const shapes = useShapes('/city/street/shops.bin', plan)
+  const [size] = useState(fine ? '' : '-small')
+  const [paint, twin] = useMemo(() => {
+    const map = streetTexture(`front${size}.webp`)
+    return [PAINT.map((color) => new MeshBasicMaterial({ map, color })), new MeshBasicMaterial({ map, color: '#6a6a78', side: 2 })] as const
+  }, [size])
+  useEffect(() => () => [...paint, twin].forEach((material) => material.dispose()), [paint, twin])
   const cars = useMemo(() => {
     const random = seeded(77)
-    return Array.from({ length: count }, (_, i) => ({ away: i % 2 === 0, speed: 9 + random() * 7, start: random() * (FROM - TO), color: ['#10131f', '#1b1020', '#0d1a22'][i % 3] }))
+    return Array.from({ length: count }, (_, i) => ({ away: i % 2 === 0, speed: 9 + random() * 7, start: random() * (FROM - TO)}))
   }, [count])
   useFrame(({ clock }) => {
     group.current!.children.forEach((car, i) => {
@@ -27,26 +37,19 @@ export function Traffic({ count }: { count: number }) {
   })
   return (
     <group ref={group}>
-      {cars.map(({ away, color }, i) => (
+      {cars.map(({ away }, i) => (
         <group key={i} position={[away ? LANE : -LANE, 0, 0]} rotation-y={away ? 0 : Math.PI}>
-          <mesh position-y={0.52}>
-            <boxGeometry args={[1.8, 0.5, 4.3]} />
-            <meshBasicMaterial color={color} />
-          </mesh>
-          <mesh position={[0, 0.95, 0.25]}>
-            <boxGeometry args={[1.5, 0.42, 2.1]} />
-            <meshBasicMaterial color="#0a1522" />
-          </mesh>
-          <mesh position={[0, 0.6, 2.17]}>
-            <boxGeometry args={[1.6, 0.07, 0.04]} />
-            <meshBasicMaterial color="#ff2438" />
-          </mesh>
-          {[-0.66, 0.66].map((x) => (
-            <mesh key={x} position={[x, 0.55, -2.17]}>
-              <boxGeometry args={[0.34, 0.1, 0.04]} />
-              <meshBasicMaterial color="#eef4ff" />
-            </mesh>
-          ))}
+          {shapes && (
+            <>
+              <mesh geometry={shapes['CAR-front']} material={paint[i % paint.length]} rotation-y={Math.PI} />
+              {mirrored && <mesh geometry={shapes['CAR-front']} material={twin} rotation-y={Math.PI} scale-y={-1} />}
+              {/* The dark patch every car has under it */}
+              <mesh position-y={0.04} rotation-x={-Math.PI / 2}>
+                <planeGeometry args={[2.7, 5.4]} />
+                <meshBasicMaterial map={glow} color="#000000" transparent opacity={0.9} depthWrite={false} />
+              </mesh>
+            </>
+          )}
           <sprite position={[0, 0.6, 2.4]} scale={[3.4, 1.8, 1]}>
             <spriteMaterial map={glow} color="#ff2438" transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} />
           </sprite>

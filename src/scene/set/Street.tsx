@@ -5,9 +5,12 @@ import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, 
 import { HERO, seeded } from '../cityPlan'
 import { STREET_LAMPS_LITE } from '../lights'
 import { wetMaterial } from '../relief'
-import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, SHOPS } from '../textures'
+import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, SHOPS, type ShopKind } from '../textures'
+import { Neighbors } from './Neighbors'
 
 const ROAD = { length: 700, z: -230 }
+
+const WINDOW_LIGHT: Record<ShopKind, string | undefined> = { COFFEE: '#ff9a4a', BOOKS: '#ffa55c', REPAIR: '#4fb4dc', LAUNDRY: '#9cc4e0', FLOWERS: '#ff8f68', CLOSED: undefined }
 
 /** Low shopfronts between the towers and the avenue, each with a lit window. */
 function shopfronts() {
@@ -15,7 +18,7 @@ function shopfronts() {
   return Array.from({ length: 56 }, (_, i) => {
     const side = i % 2 ? 1 : -1
     const z = 58 - Math.floor(i / 2) * 18
-    return { side, z, h: 5 + random() * 3, color: ['#1d6f86', '#7d2458', '#3c3490', '#24566e'][Math.floor(random() * 4)], kind: SHOPS[(i * 5 + Math.floor(i / 6)) % SHOPS.length] }
+    return { side, z, h: 5 + random() * 3, kind: SHOPS[(i * 5 + Math.floor(i / 6)) % SHOPS.length] }
   }).filter(({ side, z }) => {
     const hero = z < HERO.front + 12 && z > HERO.back - 12
     const kumo = side === 1 && z < -48 && z > -74 // the ramen shop stands here
@@ -45,9 +48,10 @@ const CABLES: [z: number, y: number][] = [[-84, 11.5], [-96, 12.4], [-109, 11.8]
 const sag = (x: number) => (x / 18) ** 2 * 2.2 - 2.2
 
 /** `near`: the camera is still on this stretch, so the road and paving get their relief and glints. */
-export function Street({ reflections, near }: { reflections: boolean; near: boolean }) {
+export function Street({ reflections, near, fine }: { reflections: boolean; near: boolean; fine: boolean }) {
   const [road, paving] = useMemo(() => (['road', 'paving'] as const).map((kind) => wetMaterial(kind, reflections ? undefined : STREET_LAMPS_LITE)), [reflections])
-  const shops = useMemo(shopfronts, [])
+  // The tower stands across the avenue, so only the shops on the camera's side of it are drawn
+  const shops = useMemo(() => shopfronts().filter(({ z }) => z > HERO.front === near), [near])
   const puddles = useMemo(puddleTexture, [])
   const glow = useMemo(glowTexture, [])
   const cable = useMemo(() => {
@@ -61,7 +65,7 @@ export function Street({ reflections, near }: { reflections: boolean; near: bool
         {reflections ? (
           <MeshReflectorMaterial
             resolution={768}
-            blur={[160, 50]}
+            blur={[160, 170]}
             roughnessMap={puddles}
             mixBlur={1.6}
             mixStrength={1.5}
@@ -94,50 +98,63 @@ export function Street({ reflections, near }: { reflections: boolean; near: bool
           ))}
         </>
       )}
-      {shops.map(({ side, z, h, color, kind }) => (
-        <group key={`${side}${z}`} position={[side * 15.5, 0, z]}>
-          <mesh position-y={h / 2}>
-            <boxGeometry args={[5, h, 15]} />
-            <meshBasicMaterial color="#0b1024" />
-          </mesh>
-          <mesh position={[side * -2.55, 2.5, 0]} rotation-y={side * -Math.PI / 2}>
-            <planeGeometry args={[15, 5]} />
-            <meshBasicMaterial map={shopfrontTexture(kind)} />
-          </mesh>
-          {/* Phones cannot afford real reflections: a dark twin hangs upside down under the see-through road */}
-          {!reflections && (
-            <mesh position={[side * -2.55, -2.5, 0]} rotation-y={side * -Math.PI / 2} scale-y={-1}>
+      <Neighbors fronts={shops} mirrored={!reflections} fine={fine}>
+        {shops.map(({ side, z, h, kind }) => (
+          <group key={`${side}${z}`} position={[side * 15.5, 0, z]}>
+            <mesh position-y={h / 2}>
+              <boxGeometry args={[5, h, 15]} />
+              <meshBasicMaterial color="#0b1024" />
+            </mesh>
+            <mesh position={[side * -2.55, 2.5, 0]} rotation-y={side * -Math.PI / 2}>
               <planeGeometry args={[15, 5]} />
-              <meshBasicMaterial map={shopfrontTexture(kind)} side={DoubleSide} />
+              <meshBasicMaterial map={shopfrontTexture(kind)} />
             </mesh>
-          )}
-          {/* A canopy, and a sign that sticks out over the pavement */}
-          <mesh position={[side * -3.1, 3.66, 0]}>
-            <boxGeometry args={[1.1, 0.1, 14.4]} />
-            <meshBasicMaterial color="#070a16" />
-          </mesh>
-          {kind !== 'CLOSED' && (
-            <mesh position={[side * -3.4, 5.6, 6.2]}>
-              <boxGeometry args={[0.8, 3.7, 0.22]} />
-              <meshBasicMaterial map={bladeTexture(kind)} />
+            {/* Phones cannot afford real reflections: a dark twin hangs upside down under the see-through road */}
+            {!reflections && (
+              <mesh position={[side * -2.55, -2.5, 0]} rotation-y={side * -Math.PI / 2} scale-y={-1}>
+                <planeGeometry args={[15, 5]} />
+                <meshBasicMaterial map={shopfrontTexture(kind)} side={DoubleSide} />
+              </mesh>
+            )}
+            {/* A canopy, and a sign that sticks out over the pavement */}
+            <mesh position={[side * -3.1, 3.66, 0]}>
+              <boxGeometry args={[1.1, 0.1, 14.4]} />
+              <meshBasicMaterial color="#070a16" />
             </mesh>
-          )}
-          {/* On the roof */}
-          <mesh position={[side * -0.6, h + 0.5, -3]}>
-            <boxGeometry args={[1.8, 1, 2.6]} />
-            <meshBasicMaterial color="#0e1428" />
-          </mesh>
-          <mesh position={[side * -2.7, h - 0.6, 0]}>
-            <boxGeometry args={[0.12, 0.14, 13]} />
-            <meshBasicMaterial color={side * z > 0 ? '#ff3d9a' : '#28e7ff'} />
-          </mesh>
-          {/* Light spilling onto the wet road. */}
-          <mesh position={[side * -6, 0.03, 0]} rotation-x={-Math.PI / 2}>
-            <planeGeometry args={[14, 20]} />
-            <meshBasicMaterial map={glow} color={color} transparent opacity={0.35} blending={AdditiveBlending} depthWrite={false} />
-          </mesh>
-        </group>
-      ))}
+            {kind !== 'CLOSED' && (
+              <mesh position={[side * -3.4, 5.6, 6.2]}>
+                <boxGeometry args={[0.8, 3.7, 0.22]} />
+                <meshBasicMaterial map={bladeTexture(kind)} />
+              </mesh>
+            )}
+            {/* On the roof */}
+            <mesh position={[side * -0.6, h + 0.5, -3]}>
+              <boxGeometry args={[1.8, 1, 2.6]} />
+              <meshBasicMaterial color="#0e1428" />
+            </mesh>
+            <mesh position={[side * -2.7, h - 0.6, 0]}>
+              <boxGeometry args={[0.12, 0.14, 13]} />
+              <meshBasicMaterial color={side * z > 0 ? '#ff3d9a' : '#28e7ff'} />
+            </mesh>
+          </group>
+        ))}
+      </Neighbors>
+      {/* Light from the windows, on the wet road and close by on the paving */}
+      {shops.map(({ side, z, kind }) => {
+        const color = WINDOW_LIGHT[kind]
+        return color && (
+          <group key={`${side}${z}`} position={[side * 11.3, 0, z - side * 1.9]} rotation-x={-Math.PI / 2}>
+            <mesh position={[side * -2, 0, 0.03]}>
+              <planeGeometry args={[14, 20]} />
+              <meshBasicMaterial map={glow} color={color} transparent opacity={0.22} blending={AdditiveBlending} depthWrite={false} />
+            </mesh>
+            <mesh position={[side * 0.6, 0, 0.17]} renderOrder={2}>
+              <planeGeometry args={[4.6, 13]} />
+              <meshBasicMaterial map={glow} color={color} transparent opacity={0.42} blending={AdditiveBlending} depthWrite={false} />
+            </mesh>
+          </group>
+        )
+      })}
       {/* Cables over the avenue, with small lamps */}
       {CABLES.map(([z, y]) => (
         <group key={z} position={[0, y, z]}>
