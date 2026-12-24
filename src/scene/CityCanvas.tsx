@@ -76,7 +76,7 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       {/* Only the wet road is lit; everything else glows by itself. */}
       <ambientLight intensity={Math.PI} />
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
-      <Towers count={quality.towers} />
+      <Towers count={quality.towers} fine={quality.dpr > 1.25} />
       <Street reflections={quality.reflections} near={stop <= 2} fine={quality.dpr > 1.25} />
       {stop <= 2 && <Traffic count={quality.cars} mirrored={!quality.reflections} fine={quality.dpr > 1.25} />}
       {/* Only what the camera is at, or about to reach, exists. */}

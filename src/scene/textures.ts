@@ -85,6 +85,12 @@ export const streetTexture = once((file: string) => {
   texture.colorSpace = SRGBColorSpace
   return texture
 })
+export const roofTexture = once((file: string) => {
+  const texture = new TextureLoader().load(`/city/towers/${file}`)
+  texture.anisotropy = 4
+  texture.colorSpace = SRGBColorSpace
+  return texture
+})
 export const groundTexture = once((tile: 'asphalt' | 'paving' | 'wall') => {
   const texture = new TextureLoader().load(`/city/kumo/${tile}.webp`)
   texture.wrapS = texture.wrapT = RepeatWrapping
@@ -277,6 +283,31 @@ export const bladeTexture = once((kind: ShopKind) =>
     ctx.fillStyle = '#fff'
     const step = 400 / kind.length
     ;[...kind].forEach((letter, i) => ctx.fillText(letter, 48, 28 + step * (i + 0.5)))
+  }),
+)
+
+/** A tall sign on a building, read from top to bottom: a lit box with white letters. */
+export const towerSignTexture = once((sign: string) =>
+  paint(160, 160 * 6, (ctx) => {
+    const [word, color, dark] = sign.split('|')
+    const back = ctx.createLinearGradient(0, 0, 160, 0)
+    back.addColorStop(0, dark)
+    back.addColorStop(0.5, color)
+    back.addColorStop(1, dark)
+    ctx.fillStyle = back
+    ctx.fillRect(0, 0, 160, 960)
+    ctx.strokeStyle = 'rgb(255 255 255 / 0.55)'
+    ctx.lineWidth = 5
+    ctx.strokeRect(9, 9, 142, 942)
+    ctx.font = "700 92px Unbounded, 'Arial Black', sans-serif"
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#fff'
+    const step = 900 / word.length
+    ;[...word].forEach((letter, i) => ctx.fillText(letter, 80, 36 + step * (i + 0.5), 120))
+    // Panel joints, so it is a thing and not a rectangle
+    ctx.fillStyle = 'rgb(0 0 0 / 0.35)'
+    for (let y = 240; y < 960; y += 240) ctx.fillRect(0, y, 160, 3)
   }),
 )
 

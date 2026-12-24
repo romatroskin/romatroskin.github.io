@@ -1,8 +1,8 @@
 # Saves the ramen shop for the live city: a light mesh, its baked light, its relief and its shine.
-# blender -b --factory-startup -P render/bake.py -- render/street outdir size samples kumo|shops [mesh|look]
+# blender -b --factory-startup -P render/bake.py -- render/street outdir size samples kumo|shops|roofs [mesh|look]
 import sys, os, json, struct, time
 import numpy as np
-argv = sys.argv[sys.argv.index('--') + 1:]; DIR0, OUT0, SIZE, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]); SET = argv[4]; ONLY = argv[5] if len(argv) > 5 else ''; KUMO = SET == 'kumo'
+argv = sys.argv[sys.argv.index('--') + 1:]; DIR0, OUT0, SIZE, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]); SET = argv[4]; ONLY = argv[5] if len(argv) > 5 else ''; KUMO = SET == 'kumo'; ROOFS = SET == 'roofs'
 os.makedirs(OUT0, exist_ok=True); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'street.py')).read()
 def cut(a, b):
     global src; i, j = src.index(a), src.index(b); src = src[:i] + src[j:]
@@ -10,7 +10,7 @@ if KUMO:
     cut('# ---------- cars', '# ---------- rain, haze, sky'); cut("cur = None; k = N('rain')", "wd = bpy.data.worlds.new"); cut('# the order, passing by', '# ---------- camera and render'); src = src[:src.index('r.filepath = OUT')]
     src = src.replace('# ---------- camera and render', "eye = at3(*plan['eye']); look = (at3(*plan['target']) - eye).normalized() #")
 else:
-    setup = src[src.index("scene.render.engine = 'CYCLES'"):src.index('r.filepath = OUT')]; src = src[:src.index('# ---------- the ramen shop')] + src[src.index('def crate('):src.index('crate(10.2')] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shops.py')).read() + setup
+    SHOPS_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shops.py')).read(); setup = src[src.index("scene.render.engine = 'CYCLES'"):src.index('r.filepath = OUT')]; src = src[:src.index('# ---------- the ramen shop')] + src[src.index('def crate('):src.index('crate(10.2')] + (SHOPS_ if not ROOFS else SHOPS_[SHOPS_.index('def bush('):SHOPS_.index('def table(')] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roofs.py')).read()) + setup
 # patterns must follow each part after everything is joined into one mesh
 src = src.replace("def pos(s): return s.n('TexCoord').outputs['Object']", "def pos(s): return s.n('Attribute', {'attribute_name': 'loc'}).outputs['Vector']")
 src = src.replace("m.segments = 2; m.harden", "m.segments = 1; m.harden")
@@ -21,7 +21,7 @@ sys.argv = ['x', '--', DIR0, 'x', '64', '64', str(SPP)]; exec(compile(src, 'stre
 if ONLY == 'look':
     cy.samples = SPP; r.resolution_x, r.resolution_y = 1000, 440; scene.view_settings.exposure = .6; r.filepath = ''
     cd = bpy.data.cameras.new('c2'); co = bpy.data.objects.new('c2', cd); scene.collection.objects.link(co); scene.camera = co; cd.angle = rad(52)
-    for i in range(len(KINDS)): e = Vector((i * 40 - 3, -13 if i < 6 else -6, 3.2 if i < 6 else 2.2)); co.location = e; co.rotation_euler = (Vector((i * 40, 0, 3.0 if i < 6 else .6)) - e).to_track_quat('-Z', 'Y').to_euler(); r.filepath = f'{OUT0}/look{i}.png'; bpy.ops.render.render(write_still=True)
+    for i in range(len(KINDS)): e = Vector((i * 40 - 4, -13, 8)) if ROOFS else Vector((i * 40 - 3, -13 if i < 6 else -6, 3.2 if i < 6 else 2.2)); co.location = e; co.rotation_euler = (Vector((i * 40, 0, 3.0 if i < 6 else .6)) - e).to_track_quat('-Z', 'Y').to_euler(); r.filepath = f'{OUT0}/look{i}.png'; bpy.ops.render.render(write_still=True)
     sys.exit()
 from mathutils.bvhtree import BVHTree
 dg = bpy.context.evaluated_depsgraph_get(); roots = [o for o in scene.objects if o.type == 'EMPTY'][:1 if KUMO else None]; M = roots[0].matrix_world.copy(); Mi = M.inverted()
@@ -46,6 +46,7 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); 
 if KUMO: eyes = [Mi @ at3(*e) for e in json.load(open(f'{DIR0}/eyes.json'))]; eyes += [Vector((e.x, e.y, -e.z)) for e in eyes[::2]]
 else:  # anywhere on the avenue, seen from each piece; cars also from behind
     ways = [(x, -d, z) for x, d, z in ((-60, 14, 3), (-25, 12, 6), (-10, 11, 3), (0, 11, 3), (0, 14, 12), (10, 11, 3), (25, 12, 6), (60, 14, 3), (-40, 13, 28), (40, 13, 28), (-14, 22, 4), (14, 22, 4), (5, 20, 2))]; ways += [(x, y, -z) for x, y, z in ways[::2]]
+if ROOFS: ways = [(x, y, z) for x, y, z in ((-20, -20, 9), (20, -20, 9), (0, -26, 6), (-26, 0, 8), (26, 0, 8), (-14, 16, 12), (14, 16, 12), (0, 20, 10), (0, -12, 16), (-9, -9, 14), (9, -9, 14), (0, -40, 3))]
 near = lambda m: eyes if KUMO else [Vector((round(m.x / 40) * 40 + x, y * s_, z)) for x, y, z in ways for s_ in ((1, -1) if m.x > 220 else (1,))]
 vs = [v.co.copy() for v in me.vertices]; ps = [tuple(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons(vs, ps); keep = np.zeros(len(ps), bool); t0 = time.time()
 for i, p in enumerate(me.polygons):
@@ -116,9 +117,10 @@ def pack(faces, uv, part):
     for (_, _, ls, Q), (x, y) in zip(items, places): uv[ls] = Q * k + (x + gap / 2, y + gap / 2)
     print('PACKED', len(items), 'pieces, filled', round(float((H_ * W_).sum()) * k * k, 2), flush=True)
 # two atlases: the front, and the room behind the windows
-inside = np.array([p.center.y > .32 and p.center.z < 4.7 and p.center.x < -3 if KUMO else p.center.y > .27 and p.center.z < 4.0 and p.center.x < 220 for p in me.polygons]); at = me.uv_layers.new(name='atlas'); me.uv_layers.active = at; me.uv_layers['UVMap'].active_render = True
+inside = np.array([p.center.y > .32 and p.center.z < 4.7 and p.center.x < -3 if KUMO else p.center.y > .27 and p.center.z < 4.0 and p.center.x < 220 and not ROOFS for p in me.polygons]); at = me.uv_layers.new(name='atlas'); me.uv_layers.active = at; me.uv_layers['UVMap'].active_render = True
 imgs = {}; idx = np.array([p.material_index for p in me.polygons]); base = list(me.materials); n = len(base)
 for part, sel in (('front', ~inside), ('room', inside)):
+    if not sel.any(): continue
     me.polygons.foreach_set('select', sel); me.update(); bpy.context.tool_settings.mesh_select_mode = (False, False, True)
     me.vertices.foreach_set('select', np.zeros(len(me.vertices), bool)); me.edges.foreach_set('select', np.zeros(len(me.edges), bool)); me.polygons.foreach_set('select', sel)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.smart_project(angle_limit=rad(66), island_margin=0, area_weight=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
@@ -130,7 +132,7 @@ for part, sel in (('front', ~inside), ('room', inside)):
             if part == 'room':
                 for l in p.loop_indices: uv[l] *= f0
                 continue
-            z, x = p.center.z, p.center.x if KUMO else 0; name = base[p.material_index].name.split('.')[0]; f = (1.15 if p.center.x > 220 else .4 if z > 5 and name not in ('s', 'edge', 'dark metal') else .3 if p.normal.y > -.2 and p.area > 2 else 1) if not KUMO else .1 if (name == 'dark metal' and abs(x) < 3.4 and 1 < z < 5.6 and p.area > 3) else .12 if p.normal.z > .7 and z > 9 else .45 if (z > 6.3 and x < 11.3 and name != 'neon') else .5 if x < -13.3 else .75 if x > 11.2 else .7 if name == 'awning' else 1
+            z, x = p.center.z, p.center.x if KUMO else 0; name = base[p.material_index].name.split('.')[0]; f = .8 if ROOFS and p.area > 4 else 1 if ROOFS else (1.15 if p.center.x > 220 else .4 if z > 5 and name not in ('s', 'edge', 'dark metal') else .3 if p.normal.y > -.2 and p.area > 2 else 1) if not KUMO else .1 if (name == 'dark metal' and abs(x) < 3.4 and 1 < z < 5.6 and p.area > 3) else .12 if p.normal.z > .7 and z > 9 else .45 if (z > 6.3 and x < 11.3 and name != 'neon') else .5 if x < -13.3 else .75 if x > 11.2 else .7 if name == 'awning' else 1
             for l in p.loop_indices: uv[l] *= f * f0
     T_ = uv[np.array([list(p.loop_indices) for p in me.polygons if sel[p.index]])]; e1, e2 = T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]; area = float(np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]).sum() / 2)
     # broken slivers would stretch the whole layout: flatten them to a point
@@ -171,6 +173,7 @@ whole = me.copy()
 def split():
     out = {}
     for part, drop in (('front', inside), ('room', ~inside)):
+        if drop.all(): continue
         m2 = whole.copy(); bm = bmesh.new(); bm.from_mesh(m2); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if drop[f.index]], context='FACES'); bm.to_mesh(m2); bm.free(); o = bpy.data.objects.new(part, m2); scene.collection.objects.link(o); o.matrix_world = M; m2.uv_layers.active = m2.uv_layers['atlas']; m2.uv_layers['UVMap'].active_render = True; out[part] = o
     return out
 two = split(); bpy.data.objects.remove(S)

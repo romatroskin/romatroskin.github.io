@@ -1,28 +1,64 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, Color, FogExp2, MathUtils, ShaderMaterial, type Group, type Mesh } from 'three'
+import { AdditiveBlending, BackSide, Color, FogExp2, MathUtils, ShaderMaterial, type Group, type Mesh } from 'three'
 import { CLOUD_BASE } from '../cityPlan'
 import { glowTexture } from '../textures'
 
-const NIGHT = new Color('#141433')
+const NIGHT = new Color('#17182f')
 const DAWN = new Color('#a8566a')
 const dawnAt = (position: number) => MathUtils.smoothstep(position, 5.4, 6)
+
+const NIGHT_SKY = (noise: string) => `
+  varying vec3 vWay; uniform float dawn; uniform float time; uniform vec3 haze; ${noise}
+  void main() {
+    vec3 way = normalize(vWay);
+    float up = max(way.y, 0.0);
+    // Low cloud, lit from below by the city; flattened towards the horizon like a real ceiling
+    vec2 p = way.xz / (up + 0.16) * 1.5 + vec2(time * 0.012, 0.0);
+    float body = cloud(p) * 0.65 + cloud(p * 2.7 + 4.0) * 0.35;
+    float thick = smoothstep(0.34, 0.72, body);
+    vec3 lit = mix(vec3(0.115, 0.072, 0.098), vec3(0.050, 0.060, 0.115), smoothstep(0.0, 0.55, up));
+    vec3 c = mix(vec3(0.010, 0.013, 0.034), lit, 0.25 + 0.75 * thick);
+    c = mix(haze * 1.25, c, smoothstep(0.0, 0.26, up));
+    c += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+    gl_FragColor = vec4(c, 1.0 - dawn);
+    #include <colorspace_fragment>
+  }`
 
 /** Background and haze: night blue until the climb, thick inside the cloud, warm above it. */
 export function Sky({ filmRef }: { filmRef: RefObject<number> }) {
   const background = useMemo(() => NIGHT.clone(), [])
   const fog = useMemo(() => new FogExp2(NIGHT.getHex(), 0.0066), [])
-  useFrame(({ camera }) => {
+  const dome = useRef<Mesh>(null)
+  const clouds = useMemo(
+    () => new ShaderMaterial({
+      vertexShader: 'varying vec3 vWay; void main() { vWay = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: NIGHT_SKY(NOISE),
+      side: BackSide,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { dawn: { value: 0 }, time: { value: 0 }, haze: { value: background } },
+    }),
+    [background],
+  )
+  useFrame(({ camera, clock }) => {
     const dawn = dawnAt(filmRef.current!)
     background.lerpColors(NIGHT, DAWN, dawn)
     fog.color.copy(background)
     const inCloud = Math.exp(-(((camera.position.y - CLOUD_BASE) / 8) ** 2)) * MathUtils.smoothstep(filmRef.current!, 5.2, 5.5)
     fog.density = MathUtils.lerp(0.0066, 0.0034, dawn) + inCloud * 0.05
+    clouds.uniforms.dawn.value = Math.min(1, dawn + inCloud)
+    clouds.uniforms.time.value = clock.elapsedTime
+    dome.current!.visible = dawn < 1
+    dome.current!.position.copy(camera.position)
   })
   return (
     <>
       <primitive attach="background" object={background} />
       <primitive attach="fog" object={fog} />
+      <mesh ref={dome} material={clouds} renderOrder={-10} frustumCulled={false}>
+        <sphereGeometry args={[900, 32, 20]} />
+      </mesh>
     </>
   )
 }
