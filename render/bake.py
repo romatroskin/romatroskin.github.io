@@ -1,8 +1,8 @@
 # Saves the ramen shop for the live city: a light mesh, its baked light, its relief and its shine.
-# blender -b --factory-startup -P render/bake.py -- render/street outdir size samples kumo|shops|roofs [mesh|look]
+# blender -b --factory-startup -P render/bake.py -- render/street outdir size samples kumo|shops|roofs|hall [mesh|look]
 import sys, os, json, struct, time
 import numpy as np
-argv = sys.argv[sys.argv.index('--') + 1:]; DIR0, OUT0, SIZE, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]); SET = argv[4]; ONLY = argv[5] if len(argv) > 5 else ''; KUMO = SET == 'kumo'; ROOFS = SET == 'roofs'
+argv = sys.argv[sys.argv.index('--') + 1:]; DIR0, OUT0, SIZE, SPP = argv[0], argv[1], int(argv[2]), int(argv[3]); SET = argv[4]; ONLY = argv[5] if len(argv) > 5 else ''; KUMO = SET == 'kumo'; HALL = SET == 'hall'; ROOFS = SET in ('roofs', 'hall')
 os.makedirs(OUT0, exist_ok=True); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'street.py')).read()
 def cut(a, b):
     global src; i, j = src.index(a), src.index(b); src = src[:i] + src[j:]
@@ -10,7 +10,7 @@ if KUMO:
     cut('# ---------- cars', '# ---------- rain, haze, sky'); cut("cur = None; k = N('rain')", "wd = bpy.data.worlds.new"); cut('# the order, passing by', '# ---------- camera and render'); src = src[:src.index('r.filepath = OUT')]
     src = src.replace('# ---------- camera and render', "eye = at3(*plan['eye']); look = (at3(*plan['target']) - eye).normalized() #")
 else:
-    SHOPS_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shops.py')).read(); setup = src[src.index("scene.render.engine = 'CYCLES'"):src.index('r.filepath = OUT')]; src = src[:src.index('# ---------- the ramen shop')] + src[src.index('def crate('):src.index('crate(10.2')] + (SHOPS_ if not ROOFS else SHOPS_[SHOPS_.index('def bush('):SHOPS_.index('def table(')] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roofs.py')).read()) + setup
+    SHOPS_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shops.py')).read(); setup = src[src.index("scene.render.engine = 'CYCLES'"):src.index('r.filepath = OUT')]; src = src[:src.index('# ---------- the ramen shop')] + src[src.index('def crate('):src.index('crate(10.2')] + (SHOPS_ if not ROOFS else SHOPS_[SHOPS_.index('def bush('):SHOPS_.index('def table(')] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{SET}.py')).read()) + setup
 # patterns must follow each part after everything is joined into one mesh
 src = src.replace("def pos(s): return s.n('TexCoord').outputs['Object']", "def pos(s): return s.n('Attribute', {'attribute_name': 'loc'}).outputs['Vector']")
 src = src.replace("m.segments = 2; m.harden", "m.segments = 1; m.harden")
@@ -18,15 +18,16 @@ src = src.replace('for i in range(41)]', 'for i in range(0, 41, 2)]').replace('+
 # the glass and the ordering screen are drawn live
 src = src.replace("    wide(c, .16, (lo + hi) / 2, w, hi - lo, glass)\n", "").replace("wide(0, -.155, 3.3, 6.26, 4, picture('menu', 'menu.png', .42))", "menu_glow = wide(0, -.155, 3.3, 6.26, 4, picture('menu', 'menu.png', .42))")
 sys.argv = ['x', '--', DIR0, 'x', '64', '64', str(SPP)]; exec(compile(src, 'street.py', 'exec'), globals())
+def tag(me):
+    a = me.attributes.new('loc', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co); a.data.foreach_set('vector', co)
 if ONLY == 'look':
+    [tag(m) for m in bpy.data.meshes]
     cy.samples = SPP; r.resolution_x, r.resolution_y = 1000, 440; scene.view_settings.exposure = .6; r.filepath = ''
     cd = bpy.data.cameras.new('c2'); co = bpy.data.objects.new('c2', cd); scene.collection.objects.link(co); scene.camera = co; cd.angle = rad(52)
-    for i in range(len(KINDS)): e = Vector((i * 40 - 4, -13, 8)) if ROOFS else Vector((i * 40 - 3, -13 if i < 6 else -6, 3.2 if i < 6 else 2.2)); co.location = e; co.rotation_euler = (Vector((i * 40, 0, 3.0 if i < 6 else .6)) - e).to_track_quat('-Z', 'Y').to_euler(); r.filepath = f'{OUT0}/look{i}.png'; bpy.ops.render.render(write_still=True)
+    for i in range(len(KINDS)): e = Vector((i * 40 - 4, -13, 8 if i < 3 else 6)) if ROOFS else Vector((i * 40 - 3, -13 if i < 6 else -6, 3.2 if i < 6 else 2.2)); co.location = e; co.rotation_euler = (Vector((i * 40, 0, 3.0 if i < 6 else .6)) - e).to_track_quat('-Z', 'Y').to_euler(); r.filepath = f'{OUT0}/look{i}.png'; bpy.ops.render.render(write_still=True)
     sys.exit()
 from mathutils.bvhtree import BVHTree
 dg = bpy.context.evaluated_depsgraph_get(); roots = [o for o in scene.objects if o.type == 'EMPTY'][:1 if KUMO else None]; M = roots[0].matrix_world.copy(); Mi = M.inverted()
-def tag(me):
-    a = me.attributes.new('loc', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', co); a.data.foreach_set('vector', co)
 seen = set(); parts = []
 for o in list(scene.objects):
     if o.type not in ('MESH', 'CURVE'): continue
@@ -47,6 +48,7 @@ if KUMO: eyes = [Mi @ at3(*e) for e in json.load(open(f'{DIR0}/eyes.json'))]; ey
 else:  # anywhere on the avenue, seen from each piece; cars also from behind
     ways = [(x, -d, z) for x, d, z in ((-60, 14, 3), (-25, 12, 6), (-10, 11, 3), (0, 11, 3), (0, 14, 12), (10, 11, 3), (25, 12, 6), (60, 14, 3), (-40, 13, 28), (40, 13, 28), (-14, 22, 4), (14, 22, 4), (5, 20, 2))]; ways += [(x, y, -z) for x, y, z in ways[::2]]
 if ROOFS: ways = [(x, y, z) for x, y, z in ((-20, -20, 9), (20, -20, 9), (0, -26, 6), (-26, 0, 8), (26, 0, 8), (-14, 16, 12), (14, 16, 12), (0, 20, 10), (0, -12, 16), (-9, -9, 14), (9, -9, 14), (0, -40, 3))]
+if HALL: ways = [(x, y, z) for x, y, z in ((-30, -9, 7), (-14, -9, 7), (0, -9, 7), (14, -9, 7), (30, -9, 7), (-12, -9, 16), (12, -9, 16), (0, -9, 22), (-20, -5, 25), (20, -5, 25), (-9, -22, 7), (9, -22, 7), (0, -30, 8), (12, -2, 7), (-12, -2, 7), (-14, 0, 20), (14, 0, 20))]
 near = lambda m: eyes if KUMO else [Vector((round(m.x / 40) * 40 + x, y * s_, z)) for x, y, z in ways for s_ in ((1, -1) if m.x > 220 else (1,))]
 vs = [v.co.copy() for v in me.vertices]; ps = [tuple(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons(vs, ps); keep = np.zeros(len(ps), bool); t0 = time.time()
 for i, p in enumerate(me.polygons):

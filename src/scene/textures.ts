@@ -85,8 +85,9 @@ export const streetTexture = once((file: string) => {
   texture.colorSpace = SRGBColorSpace
   return texture
 })
-export const roofTexture = once((file: string) => {
-  const texture = new TextureLoader().load(`/city/towers/${file}`)
+/** Roof equipment and the data hall: `towers/roofs.webp`, `hall/hall.webp`. */
+export const bakedTexture = once((file: string) => {
+  const texture = new TextureLoader().load(`/city/${file}`)
   texture.anisotropy = 4
   texture.colorSpace = SRGBColorSpace
   return texture
@@ -336,26 +337,6 @@ export const puddleTexture = once(() => {
 })
 
 export const SHOP_WALL = '#170f1c'
-
-export const rackTexture = once(() => {
-  const texture = paint(256, 512, (ctx) => {
-    const random = seeded(21)
-    ctx.fillStyle = '#080c1c'
-    ctx.fillRect(0, 0, 256, 512)
-    for (let y = 0; y < 16; y++) {
-      ctx.fillStyle = '#121a36'
-      ctx.fillRect(10, y * 32 + 4, 236, 24)
-      for (let x = 0; x < 11; x++) {
-        const tone = random()
-        if (tone < 0.35) continue
-        ctx.fillStyle = tone > 0.92 ? '#ff3d9a' : tone > 0.6 ? '#28e7ff' : '#2b6f9c'
-        ctx.fillRect(22 + x * 19, y * 32 + 13, 9, 6)
-      }
-    }
-  })
-  texture.wrapS = texture.wrapT = RepeatWrapping
-  return texture
-})
 
 /** A white label on black, for additive light. */
 export const labelTexture = once((text: string) =>

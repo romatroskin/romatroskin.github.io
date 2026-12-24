@@ -97,6 +97,16 @@ void main() {
   ${kind === 'road'
     ? 'vec3 albedo = vec3(0.035, 0.036, 0.045); float rough = mix(0.10, 0.36, dry); float cover = 0.5 * dry / (1.0 + far * 0.03);'
     : 'vec3 albedo = vec3(0.10, 0.10, 0.12) * r.b; float rough = mix(0.16, 0.42, dry); float cover = mix(0.72, 0.93, dry);'}
+  ${kind === 'road' ? `// Worn paint: a double line in the middle, a line at each side, two crossings
+  vec2 soft = fwidth(vWorld.xz) + 0.01;
+  float side = abs(vWorld.x);
+  float line = max(smoothstep(0.06 + soft.x, 0.06, abs(side - 0.16)), smoothstep(0.07 + soft.x, 0.07, abs(side - 8.8)));
+  float ahead = min(abs(vWorld.z + 41.0), abs(vWorld.z + 137.0));
+  float crossing = smoothstep(1.7 + soft.y, 1.7, ahead);
+  float bars = smoothstep(0.27 + soft.x, 0.27, abs(fract(vWorld.x / 1.1) - 0.5) * 1.1) * step(side, 8.6);
+  line = mix(line, bars, crossing) * smoothstep(0.12, 0.55, texture2D(puddles, vWorld.xz / 5.3).g + (r.r - 0.5) * 0.9);
+  albedo = mix(albedo, vec3(0.42, 0.44, 0.48), line * 0.8);
+  cover = max(cover, line * 0.6);` : ''}
   vec3 color = shine(vWorld, n, rough, albedo, 1.0) + albedo * vec3(0.10, 0.11, 0.2);
   float edge = smoothstep(-149.0, -140.0, vWorld.z) * (1.0 - smoothstep(20.0, 45.0, vWorld.z));
   gl_FragColor = vec4(color, 1.0);

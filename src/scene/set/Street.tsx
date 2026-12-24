@@ -2,29 +2,17 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
 import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, type Sprite } from 'three'
-import { HERO, seeded } from '../cityPlan'
+import { SCREEN_LIGHT } from '../billboards'
+import { HERO } from '../cityPlan'
 import { STREET_LAMPS_LITE } from '../lights'
 import { wetMaterial } from '../relief'
-import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, SHOPS, type ShopKind } from '../textures'
+import { shopfronts } from '../shopfronts'
+import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, type ShopKind } from '../textures'
 import { Neighbors } from './Neighbors'
 
 const ROAD = { length: 700, z: -230 }
 
 const WINDOW_LIGHT: Record<ShopKind, string | undefined> = { COFFEE: '#ff9a4a', BOOKS: '#ffa55c', REPAIR: '#4fb4dc', LAUNDRY: '#9cc4e0', FLOWERS: '#ff8f68', CLOSED: undefined }
-
-/** Low shopfronts between the towers and the avenue, each with a lit window. */
-function shopfronts() {
-  const random = seeded(5)
-  return Array.from({ length: 56 }, (_, i) => {
-    const side = i % 2 ? 1 : -1
-    const z = 58 - Math.floor(i / 2) * 18
-    return { side, z, h: 5 + random() * 3, kind: SHOPS[(i * 5 + Math.floor(i / 6)) % SHOPS.length] }
-  }).filter(({ side, z }) => {
-    const hero = z < HERO.front + 12 && z > HERO.back - 12
-    const kumo = side === 1 && z < -48 && z > -74 // the ramen shop stands here
-    return !hero && !kumo
-  })
-}
 
 function Steam({ position, delay }: { position: [number, number, number]; delay: number }) {
   const sprite = useRef<Sprite>(null)
@@ -155,6 +143,13 @@ export function Street({ reflections, near, fine }: { reflections: boolean; near
           </group>
         )
       })}
+      {/* Without a mirror, the big screens leave long streaks of their color on the wet road */}
+      {!reflections && SCREEN_LIGHT.filter(({ x, z }) => x && z > HERO.front === near).map(({ x, z, h, color }) => (
+        <mesh key={z} rotation-x={-Math.PI / 2} position={[x * 0.42, 0.05, z + 7]}>
+          <planeGeometry args={[h * 0.8, 46]} />
+          <meshBasicMaterial map={glow} color={color} transparent opacity={0.5} blending={AdditiveBlending} depthWrite={false} />
+        </mesh>
+      ))}
       {/* Cables over the avenue, with small lamps */}
       {CABLES.map(([z, y]) => (
         <group key={z} position={[0, y, z]}>

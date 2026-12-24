@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTowers, SETBACK, type Box } from './cityPlan'
+import { buildTowers, HERO, SETBACK, type Box } from './cityPlan'
 import { QUALITY } from './quality'
 import { roofs, shapeCity, signs } from './towerParts'
 
@@ -53,6 +53,7 @@ describe('shapeCity', () => {
     for (const s of hung) {
       expect(Math.abs(s.x) - s.w / 2).toBeGreaterThan(SETBACK - 3.2)
       expect(s.y - s.h / 2).toBeGreaterThan(8)
+      expect(s.z > HERO.front + 1 || s.z < HERO.back - 1, 'a sign inside the big tower').toBe(true)
       if (s.x > 0) expect(Math.abs(s.z - 14)).toBeGreaterThanOrEqual(13)
     }
   })

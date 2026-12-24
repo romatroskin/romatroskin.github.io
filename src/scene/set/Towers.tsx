@@ -2,10 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { BoxGeometry, Color, InstancedBufferAttribute, DoubleSide, MathUtils, MeshBasicMaterial, Object3D, type BufferGeometry, type InstancedMesh } from 'three'
 import { buildTowers, HERO_WALLS, SETBACK, seeded, type Box } from '../cityPlan'
+import { BILLBOARDS, SCREEN_LIGHT, SHOWS } from '../billboards'
 import plan from '../roofs.json'
 import { useShapes } from '../shape'
-import { roofTexture, screenTexture, towerSignTexture } from '../textures'
+import { bakedTexture, screenTexture, towerSignTexture } from '../textures'
 import { trimMaterial, wallMaterial } from '../towerLook'
+import { shopRoofs } from '../shopfronts'
 import { baysAcross, floorsUp, OFFICES, roofs, shapeCity, signs, type Part, type Trim } from '../towerParts'
 
 const place = new Object3D()
@@ -62,26 +64,6 @@ const HERO_TUBES = [
   { x: 16.6, y: 60, z: -149.2, w: 0.3, h: 86, d: 0.3, tint: '#28e7ff' },
 ]
 
-/** Our showcases on the city's screens. With two pictures, a screen fades between them. For a new one, add its pictures here. */
-const SHOWS = {
-  watch: ['watch', 'watch-open'],
-  ramen: ['shop'],
-  ramenApp: ['app'],
-  ramenSales: ['dashboard'],
-}
-
-/** The last two stand beside the watch film, which should be the only watch in view there. */
-const BILLBOARDS: { show: keyof typeof SHOWS; x: number; y: number; z: number; h: number }[] = [
-  { show: 'ramenSales', x: 13.4, y: 27, z: 14, h: 13 },
-  { show: 'watch', x: -13.6, y: 24, z: -8, h: 12 },
-  { show: 'ramenApp', x: 13.6, y: 19, z: -34, h: 12 },
-  { show: 'ramen', x: -13.4, y: 30, z: -74, h: 14 },
-  { show: 'ramenSales', x: 13.4, y: 33, z: -100, h: 15 },
-  { show: 'watch', x: 0, y: 48, z: -149, h: 34 },
-  { show: 'ramenApp', x: -13.5, y: 18, z: -330, h: 12 },
-  { show: 'ramen', x: 13.5, y: 24, z: -352, h: 14 },
-]
-
 function Billboard({ show, x, y, z, h }: (typeof BILLBOARDS)[number]) {
   const second = useRef<MeshBasicMaterial>(null)
   const [front, back] = SHOWS[show].map((name) => screenTexture(name))
@@ -110,23 +92,21 @@ function Billboard({ show, x, y, z, h }: (typeof BILLBOARDS)[number]) {
   )
 }
 
-/** The color each show throws on the walls around it. */
-const THROWS: Record<keyof typeof SHOWS, string> = { watch: '#5f86c8', ramen: '#d0452c', ramenApp: '#6a4ce0', ramenSales: '#1f8fa6' }
-const SCREEN_LIGHT = BILLBOARDS.map(({ show, x, y, z, h }) => ({ x, y, z, h, color: THROWS[show] }))
-
 const KITS = ['STAIRS', 'TANK', 'GARDEN'] as const
-type Roof = ReturnType<typeof roofs>[number]
+type Roof = ReturnType<typeof roofs>[number] & { yaw?: number }
 
 function Kits({ shape, material, at }: { shape: BufferGeometry; material: MeshBasicMaterial; at: Roof[] }) {
   const mesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
-    at.forEach(({ x, y, z, size, flip }, i) => {
+    at.forEach(({ x, y, z, size, flip, yaw = 0 }, i) => {
       place.position.set(x, y, z)
+      place.rotation.y = yaw
       place.scale.set(flip ? -size : size, size, size)
       place.updateMatrix()
       mesh.current!.setMatrixAt(i, place.matrix)
     })
     place.scale.setScalar(1)
+    place.rotation.y = 0
     mesh.current!.instanceMatrix.needsUpdate = true
   }, [at])
   return <instancedMesh key={at.length} ref={mesh} args={[shape, material, at.length]} frustumCulled={false} />
@@ -135,9 +115,12 @@ function Kits({ shape, material, at }: { shape: BufferGeometry; material: MeshBa
 /** Tanks, air units, stair houses and a rooftop dinner, modeled and lit in Blender (render/roofs.py). */
 function Roofs({ parts, fine }: { parts: Part[]; fine: boolean }) {
   const shapes = useShapes('/city/towers/roofs.bin', plan)
-  const material = useMemo(() => new MeshBasicMaterial({ map: roofTexture(`roofs${fine ? '' : '-small'}.webp`), side: DoubleSide }), [fine])
+  const material = useMemo(() => new MeshBasicMaterial({ map: bakedTexture(`towers/roofs${fine ? '' : '-small'}.webp`), side: DoubleSide }), [fine])
   useEffect(() => () => material.dispose(), [material])
-  const kits = useMemo(() => KITS.map((name, kit) => ({ name, at: roofs(parts).filter((roof) => roof.kit === kit) })), [parts])
+  const kits = useMemo(() => {
+    const all: Roof[] = [...roofs(parts), ...shopRoofs()]
+    return KITS.map((name, kit) => ({ name, at: all.filter((roof) => roof.kit === kit) }))
+  }, [parts])
   return shapes && kits.map(({ name, at }) => <Kits key={name} shape={shapes[`${name}-front`]} material={material} at={at} />)
 }
 

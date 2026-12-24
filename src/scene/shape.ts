@@ -8,41 +8,55 @@ export interface ShapePlan<Part extends string> {
 }
 type Shapes<Part extends string> = Record<Part, BufferGeometry>
 
-/** Shapes saved by render/bake.py: packed positions, then picture places, then triangles, part after part. */
-function unpack<Part extends string>(data: ArrayBuffer, plan: ShapePlan<Part>) {
+const FULL = 8191 // 13 bits, see render/shapes.mjs
+
+/** Shapes from Blender, packed by render/shapes.mjs: for each part its places, its spots in the picture, its triangles. */
+export function unpack<Part extends string>(data: Uint8Array, plan: ShapePlan<Part>) {
   let at = 0
-  const take = (count: number) => {
-    const part = new Uint16Array(data, at, count)
+  const row = (count: number) => {
+    const values = new Uint16Array(count)
+    let last = 0
+    for (let i = 0; i < count; i++) {
+      const folded = data[at + i] | (data[at + count + i] << 8)
+      last = (last + ((folded >> 1) ^ -(folded & 1))) & 0xffff
+      values[i] = last
+    }
     at += count * 2
-    return part
+    return values
   }
   const shapes = {} as Shapes<Part>
   for (const part of Object.keys(plan.parts) as Part[]) {
     const { verts, index } = plan.parts[part]
-    const g = new BufferGeometry()
-    const packed = take(verts * 4)
     const places = new Float32Array(verts * 3)
-    for (let i = 0; i < verts * 3; i++) {
-      const axis = i % 3
-      places[i] = plan.min[axis] + (packed[Math.floor(i / 3) * 4 + axis] / 65535) * (plan.max[axis] - plan.min[axis])
+    for (let axis = 0; axis < 3; axis++) {
+      const size = plan.max[axis] - plan.min[axis]
+      row(verts).forEach((value, i) => (places[i * 3 + axis] = plan.min[axis] + (value / FULL) * size))
     }
+    const picture = new Float32Array(verts * 2)
+    for (let axis = 0; axis < 2; axis++) row(verts).forEach((value, i) => (picture[i * 2 + axis] = value / FULL))
+    const g = new BufferGeometry()
     g.setAttribute('position', new BufferAttribute(places, 3))
-    g.setAttribute('uv', new BufferAttribute(take(verts * 2), 2, true))
-    g.setIndex(new BufferAttribute(take(index), 1))
-    at = Math.ceil(at / 4) * 4
+    g.setAttribute('uv', new BufferAttribute(picture, 2))
+    g.setIndex(new BufferAttribute(row(index), 1))
     g.computeBoundingSphere()
     shapes[part] = g
   }
+  if (at !== data.length) throw new Error('the shapes do not match their plan')
   return shapes
+}
+
+async function open(url: string) {
+  const answer = await fetch(url)
+  if (!answer.ok) throw new Error(`${url} ${answer.status}`)
+  const plain = answer.body!.pipeThrough(new DecompressionStream('gzip'))
+  return new Uint8Array(await new Response(plain).arrayBuffer())
 }
 
 const loading = new Map<string, Promise<unknown>>()
 function load<Part extends string>(url: string, plan: ShapePlan<Part>) {
   let shapes = loading.get(url) as Promise<Shapes<Part>> | undefined
   if (!shapes) {
-    shapes = fetch(url)
-      .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(`${url} ${answer.status}`))))
-      .then((data) => unpack(data, plan))
+    shapes = open(url).then((data) => unpack(data, plan))
     shapes.catch(() => loading.delete(url))
     loading.set(url, shapes)
   }

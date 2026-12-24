@@ -44,6 +44,7 @@ export function Rain({ count }: { count: number }) {
             p = eye + mod(p - eye, box) - box * 0.5;
             p.y += end * 0.7;
             vAlpha = (1.0 - end) * smoothstep(1.5, 6.0, distance(p, eye)) * step(0.0, p.y);
+            if (abs(p.x) < 17.0 && p.z < ${HERO.front.toFixed(1)} && p.z > ${HERO.back.toFixed(1)}) vAlpha = 0.0; // it stays dry inside the tower
             gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
           }`,
         fragmentShader: `

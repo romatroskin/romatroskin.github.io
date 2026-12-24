@@ -1,10 +1,12 @@
-// Turns the baked pictures into small web files. node render/pack.mjs bakedir kumo|shops|towers|roofs (uses sharp from the watch film project)
+// Turns the baked pictures into small web files. node render/pack.mjs bakedir kumo|shops|towers|roofs|hall (uses sharp from the watch film project)
 import { createRequire } from 'node:module'
-import { copyFileSync, mkdirSync, statSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, statSync, readFileSync, writeFileSync } from 'node:fs'
+import { squeeze } from './shapes.mjs'
 const sharp = createRequire(`${process.env.HOME}/Developer/watch-film/package.json`)('sharp')
 const [from, set = 'kumo'] = process.argv.slice(2)
 const to = new URL('../public/city/kumo/', import.meta.url).pathname
 mkdirSync(to, { recursive: true })
+const saveShapes = (file) => writeFileSync(file, squeeze(readFileSync(`${from}/shop.bin`), JSON.parse(readFileSync(`${from}/shop.json`))))
 if (set === 'shops') {
   const out = new URL('../public/city/street/', import.meta.url).pathname
   mkdirSync(out, { recursive: true })
@@ -12,17 +14,19 @@ if (set === 'shops') {
     const size = (part === 'front' ? 3072 : 1536) / by
     return sharp(`${from}/${part}-light.png`).resize(size, size).webp({ quality: 82, smartSubsample: true }).toFile(`${out}${part}${suffix}.webp`)
   })))
-  copyFileSync(`${from}/shop.bin`, `${out}shops.bin`)
+  saveShapes(`${out}shops.bin`)
   writeFileSync(new URL('../src/scene/neighbors.json', import.meta.url), JSON.stringify(JSON.parse(readFileSync(`${from}/shop.json`)), null, 2) + '\n')
   for (const f of ['front.webp', 'front-small.webp', 'room.webp', 'room-small.webp', 'shops.bin']) console.log(f, Math.round(statSync(out + f).size / 1024) + ' KB')
   process.exit()
 }
-if (set === 'roofs') {
-  const out = new URL('../public/city/towers/', import.meta.url).pathname
-  await Promise.all([['', 1536], ['-small', 768]].map(([suffix, size]) => sharp(`${from}/front-light.png`).resize(size, size).webp({ quality: 82, smartSubsample: true }).toFile(`${out}roofs${suffix}.webp`)))
-  copyFileSync(`${from}/shop.bin`, `${out}roofs.bin`)
-  writeFileSync(new URL('../src/scene/roofs.json', import.meta.url), JSON.stringify(JSON.parse(readFileSync(`${from}/shop.json`)), null, 2) + '\n')
-  for (const f of ['roofs.webp', 'roofs-small.webp', 'roofs.bin']) console.log(f, Math.round(statSync(out + f).size / 1024) + ' KB')
+if (set === 'roofs' || set === 'hall') {
+  const out = new URL(`../public/city/${set === 'hall' ? 'hall' : 'towers'}/`, import.meta.url).pathname
+  mkdirSync(out, { recursive: true })
+  const full = set === 'hall' ? 2048 : 1536
+  await Promise.all([['', full], ['-small', full / 2]].map(([suffix, size]) => sharp(`${from}/front-light.png`).resize(size, size).webp({ quality: 82, smartSubsample: true }).toFile(`${out}${set}${suffix}.webp`)))
+  saveShapes(`${out}${set}.bin`)
+  writeFileSync(new URL(`../src/scene/${set}.json`, import.meta.url), JSON.stringify(JSON.parse(readFileSync(`${from}/shop.json`)), null, 2) + '\n')
+  for (const f of [`${set}.webp`, `${set}-small.webp`, `${set}.bin`]) console.log(f, Math.round(statSync(out + f).size / 1024) + ' KB')
   process.exit()
 }
 if (set === 'towers') {
@@ -54,6 +58,6 @@ for (const [suffix, size] of [['', 2048], ['-small', 1024]]) {
 }
 for (const tile of ['asphalt', 'paving', 'wall']) jobs.push(sharp(`${from}/${tile}.png`).resize(512, 512).webp({ quality: 88, smartSubsample: true }).toFile(`${to}${tile}.webp`))
 await Promise.all(jobs)
-copyFileSync(`${from}/shop.bin`, `${to}shop.bin`)
+saveShapes(`${to}shop.bin`)
 writeFileSync(new URL('../src/scene/kumo.json', import.meta.url), JSON.stringify(JSON.parse(readFileSync(`${from}/shop.json`)), null, 2) + '\n')
 for (const f of ['front', 'front-small', 'room', 'room-small'].map((n) => n + '.webp').concat('relief.avif', 'relief-small.avif', 'asphalt.webp', 'paving.webp', 'shop.bin')) console.log(f, Math.round(statSync(to + f).size / 1024) + ' KB')

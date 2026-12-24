@@ -1,4 +1,4 @@
-import { seeded, type Box } from './cityPlan'
+import { HERO, seeded, type Box } from './cityPlan'
 
 /** The four kinds of wall drawn by render/towers.py, and the size of one bay by one floor of each. */
 export const BAYS = [[4, 3], [3, 3.4], [2.6, 3.1], [3.6, 3.3]] as const
@@ -145,7 +145,8 @@ export function signs(parts: Part[], screens: { x: number; z: number }[]) {
     const h = Math.min(p.h - 11, 9 + random() * 6)
     const z = p.z + p.d / 2 - 1.2
     const chosen = random() < 0.55
-    if (!chosen || h < 6 || screens.some((s) => Math.sign(s.x) === side && Math.abs(s.z - z) < 13)) return []
+    const inHall = z < HERO.front + 2 && z > HERO.back - 2
+    if (!chosen || inHall || h < 6 || screens.some((s) => Math.sign(s.x) === side && Math.abs(s.z - z) < 13)) return []
     return [{ x: p.x - side * (p.w / 2 + 1.35), y: Math.min(9.5 + h / 2 + random() * 6, p.h - h / 2), z, h, w: h / 6 }]
   }).map((sign, i) => ({ ...sign, word: WORDS[i % WORDS.length] }))
 }
