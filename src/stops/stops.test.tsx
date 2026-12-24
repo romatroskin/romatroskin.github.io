@@ -21,6 +21,7 @@ it.each([['shop', StorefrontStop], ['dashboard', ControlRoomStop]])('the %s lead
 
 it.each([
   ['More about websites', '/websites-and-online-shops', StorefrontStop],
+  ['See our watch film', '/ovel-watch', StorefrontStop],
   ['How we built it', '/kumo-ramen', EngineStop],
   ['More about web apps', '/custom-web-apps', ControlRoomStop],
   ['More about mobile apps', '/mobile-apps', PhoneStop],

@@ -46,6 +46,7 @@ export const es: Text = {
     fullLabel: 'Versión completa (en inglés), se abre en otra pestaña',
     websites: { label: 'Más sobre sitios web', href: '/es/sitios-web-y-tiendas-en-linea' },
     kumo: { label: 'Cómo la hicimos', href: '/es/kumo-ramen' },
+    watch: { label: 'Mira la película del reloj', href: '/es/reloj-ovel' },
     webApps: { label: 'Más sobre aplicaciones web', href: '/es/aplicaciones-web-a-la-medida' },
     mobileApps: { label: 'Más sobre apps móviles', href: '/es/aplicaciones-moviles' },
   },

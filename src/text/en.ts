@@ -24,6 +24,7 @@ export const en = {
     fullLabel: 'Try the full version (opens in a new tab)',
     websites: { label: 'More about websites', href: '/websites-and-online-shops' },
     kumo: { label: 'How we built it', href: '/kumo-ramen' },
+    watch: { label: 'See our watch film', href: '/ovel-watch' },
     webApps: { label: 'More about web apps', href: '/custom-web-apps' },
     mobileApps: { label: 'More about mobile apps', href: '/mobile-apps' },
   },

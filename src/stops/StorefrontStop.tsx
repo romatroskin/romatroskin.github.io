@@ -13,6 +13,7 @@ export function StorefrontStop() {
         <Actions>
           <FullVersion />
           <More to={more.websites} />
+          <More to={more.watch} />
         </Actions>
       }
     >

@@ -92,7 +92,7 @@ test('the Spanish home page is the same film', () => {
   const parts = (page) => [...page.matchAll(/<(?:section|script|link rel="(?:stylesheet|preload|modulepreload)")[^>]*?(?: id| src| href)="([^"]+)"/g)].map(([, part]) => part)
   assert.ok(parts(html).length > 8)
   assert.deepEqual(parts(all['/es/']), parts(html))
-  for (const [, address] of PAIRS.slice(1, 5)) assert.ok(all['/es/'].includes(`href="${address}"`), address)
+  for (const [, address] of PAIRS.slice(1, 6)) assert.ok(all['/es/'].includes(`href="${address}"`), address)
 })
 
 test('the Spanish form reaches the same inbox', () => {
@@ -109,6 +109,8 @@ test('every page has its own title and description', () => {
 test('the pages say only what is true', () => {
   assert.match(all['/kumo-ramen'], /our own product, not a client/)
   assert.match(all['/es/kumo-ramen'], /un producto nuestro, no de un cliente/)
+  assert.match(all['/ovel-watch'], /our own demo, not a client's product/)
+  assert.match(all['/es/reloj-ovel'], /una demo nuestra, no el producto de un cliente/)
   const prices = {
     '/websites-and-online-shops': ['$1,500', '$3,000'],
     '/custom-web-apps': ['$500', '$5,000'],
@@ -128,7 +130,7 @@ test('the pages say only what is true', () => {
 })
 
 test('the home page leads to the others', () => {
-  for (const [address] of PAIRS.slice(1, 5)) assert.ok(html.includes(`href="${address}"`), address)
+  for (const [address] of PAIRS.slice(1, 6)) assert.ok(html.includes(`href="${address}"`), address)
 })
 
 test('search engines are given every page and nothing else', () => {
