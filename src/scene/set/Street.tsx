@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
-import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, type Sprite } from 'three'
+import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, type Mesh, type Sprite } from 'three'
 import { SCREEN_LIGHT } from '../billboards'
-import { HERO } from '../cityPlan'
+import { CLOUD_BASE, HERO } from '../cityPlan'
 import { STREET_LAMPS_LITE } from '../lights'
 import { wetMaterial } from '../relief'
 import { shopfronts } from '../shopfronts'
@@ -40,6 +40,9 @@ export function Street({ reflections, near, fine }: { reflections: boolean; near
   const [road, paving] = useMemo(() => (['road', 'paving'] as const).map((kind) => wetMaterial(kind, reflections ? undefined : STREET_LAMPS_LITE)), [reflections])
   // The tower stands across the avenue, so only the shops on the camera's side of it are drawn
   const shops = useMemo(() => shopfronts().filter(({ z }) => z > HERO.front === near), [near])
+  // Gone once the camera is in the cloud, or its far end shows through the gaps at sunrise
+  const ground = useRef<Mesh>(null)
+  useFrame(({ camera }) => { ground.current!.visible = camera.position.y < CLOUD_BASE })
   const puddles = useMemo(puddleTexture, [])
   const glow = useMemo(glowTexture, [])
   const cable = useMemo(() => {
@@ -48,7 +51,7 @@ export function Street({ reflections, near, fine }: { reflections: boolean; near
   }, [])
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, ROAD.z]}>
+      <mesh ref={ground} rotation-x={-Math.PI / 2} position={[0, 0, ROAD.z]}>
         <planeGeometry args={[reflections ? 60 : 600, ROAD.length]} />
         {reflections ? (
           <MeshReflectorMaterial

@@ -72,11 +72,13 @@ const NOISE = `
   float cloud(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1) * 0.28 + noise(p * 4.3) * 0.17; }`
 
 const SKY_FRAGMENT = `
-  varying vec2 vUv; uniform float dawn;
+  varying vec2 vUv; uniform float dawn; uniform vec3 haze;
   void main() {
     vec3 low = vec3(1.0, 0.62, 0.36); vec3 mid = vec3(0.72, 0.28, 0.42); vec3 high = vec3(0.09, 0.08, 0.24);
-    vec3 c = mix(low, mid, smoothstep(0.28, 0.5, vUv.y));
-    c = mix(c, high, smoothstep(0.46, 0.86, vUv.y));
+    float up = (vUv.y - 0.5) * 3.0 + 0.5; // the colors fill the middle third; the rest covers tall screens
+    vec3 c = mix(low, mid, smoothstep(0.28, 0.5, up));
+    c = mix(c, high, smoothstep(0.46, 0.86, up));
+    c = mix(haze, c, smoothstep(0.02, 0.3, up)); // melts into the haze over the far end of the road
     gl_FragColor = vec4(c, dawn);
     #include <colorspace_fragment>
   }`
@@ -84,10 +86,11 @@ const SKY_FRAGMENT = `
 const CLOUD_FRAGMENT = `
   varying vec2 vUv; uniform float dawn; uniform float time; ${NOISE}
   void main() {
-    vec2 p = vUv * vec2(26.0, 17.0) + vec2(time * 0.02, 0.0);
+    vec2 at = vec2(vUv.x, (vUv.y * 880.0 - 200.0) / 680.0); // 200 m of it lie behind the camera
+    vec2 p = at * vec2(26.0, 17.0) + vec2(time * 0.02, 0.0);
     float density = cloud(p);
     float lit = clamp((density - cloud(p + vec2(0.0, 0.35))) * 3.0 + 0.5, 0.0, 1.0);
-    float far = smoothstep(0.35, 1.0, vUv.y);
+    float far = smoothstep(0.35, 1.0, at.y);
     vec3 c = mix(vec3(0.2, 0.12, 0.28), vec3(1.0, 0.6, 0.46), lit * (0.35 + far * 0.65));
     c = mix(c, vec3(1.0, 0.62, 0.38), far * far * 0.75);
     float edge = smoothstep(0.0, 0.08, vUv.y) * smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.9, vUv.x);
@@ -111,7 +114,7 @@ export function Sunrise({ filmRef }: { filmRef: RefObject<number> }) {
             fragmentShader,
             transparent: true,
             depthWrite: false,
-            uniforms: { dawn: { value: 0 }, time: { value: 0 } },
+            uniforms: { dawn: { value: 0 }, time: { value: 0 }, haze: { value: DAWN } },
           }),
       ),
     [],
@@ -127,14 +130,14 @@ export function Sunrise({ filmRef }: { filmRef: RefObject<number> }) {
   return (
     <group ref={group} visible={false}>
       <mesh position={[0, 160, -1060]} material={sky} renderOrder={-3}>
-        <planeGeometry args={[2400, 620]} />
+        <planeGeometry args={[2400, 1860]} />
       </mesh>
       <mesh ref={sun} position={[70, 84, -1040]} renderOrder={-2}>
         <planeGeometry args={[520, 520]} />
         <meshBasicMaterial map={glow} color="#ffd9a0" transparent blending={AdditiveBlending} depthWrite={false} fog={false} />
       </mesh>
-      <mesh position={[0, CLOUD_BASE, -720]} rotation-x={-Math.PI / 2} material={clouds} renderOrder={-1}>
-        <planeGeometry args={[1500, 680]} />
+      <mesh position={[0, CLOUD_BASE, -620]} rotation-x={-Math.PI / 2} material={clouds} renderOrder={-1}>
+        <planeGeometry args={[1500, 880]} />
       </mesh>
     </group>
   )
