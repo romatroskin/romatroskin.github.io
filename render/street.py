@@ -68,7 +68,7 @@ def cloth(name, a, wet=.3):
     k = N(name); return k.done(k.n('BsdfPrincipled', None, Base_Color=k.n('MixRGB', None, i0=k.ramp(k.noise(1.1, 5), .3, .7), i1=tuple(v * .45 for v in a), i2=a), Roughness=.55, Sheen_Weight=.3, Coat_Weight=wet, Coat_Roughness=.25, Transmission_Weight=.0, Normal=k.n('Bump', None, Height=k.noise(90, 2), Distance=.002, Strength=.6)))
 red = cloth('awning', (.36, .018, .010)); noren = cloth('noren', (.42, .022, .012), 0); cream = plain('cream', (.8, .7, .52), .7)
 k = N('paper'); ridge = k.ramp(k.math('SINE', k.math('MULTIPLY', k.n('SeparateXYZ', None, i0=k.pos()).outputs[2], 62)), -.95, -.4); z = k.n('SeparateXYZ', None, i0=k.pos()).outputs[2]
-glowing = k.math('MULTIPLY', k.math('MULTIPLY', ridge, k.ramp(k.math('ABSOLUTE', z), 0, .5, 1.0, .35)), k.ramp(k.noise(3, 4), .2, .8, .75, 1.1)); paper = k.done(k.n('BsdfPrincipled', None, Base_Color=(.45, .03, .015), Roughness=.6, Emission_Color=(1, .060, .012), Emission_Strength=k.math('MULTIPLY', glowing, 2.6)))
+glowing = k.math('MULTIPLY', k.math('MULTIPLY', ridge, k.ramp(k.math('ABSOLUTE', z), 0, .5, 1.0, .35)), k.ramp(k.noise(3, 4), .2, .8, .75, 1.1)); paper = k.done(k.n('BsdfPrincipled', None, Base_Color=(.45, .03, .015), Roughness=.6, Emission_Color=(1, .060, .012), Emission_Strength=k.math('MULTIPLY', glowing, 1.5)))
 k = N('glass'); glass = k.done(k.n('MixShader', None, i0=k.math('MULTIPLY', k.n('Fresnel', None, IOR=1.5), .9), i1=k.n('BsdfTransparent', None, Color=(.93, .96, .95)), i2=k.n('BsdfGlossy', None, Color=(1, 1, 1), Roughness=.02)))
 k = N('leaf'); leaf = k.done(k.n('BsdfPrincipled', None, Base_Color=k.n('MixRGB', None, i0=k.noise(3), i1=(.012, .05, .014), i2=(.05, .13, .03)), Roughness=.32, Coat_Weight=.4))
 # wet asphalt: puddles lie flat and mirror, the rest is grain with a film of water
@@ -104,7 +104,7 @@ def tube(points, r, mat):
     for i, q in enumerate(points): s.points[i].co = (*q, 1)
     cu.materials.append(mat); o = bpy.data.objects.new('tube', cu); scene.collection.objects.link(o); o.parent = cur; return o
 def hang(a, b, drop, r=.012, mat=None): tube([tuple(a[i] + (b[i] - a[i]) * t / 16 - (drop * 4 * t / 16 * (1 - t / 16) if i == 2 else 0) for i in range(3)) for t in range(17)], r, mat or black)
-FONT = bpy.data.fonts.load(f'{DIR}/font.ttf') if __import__('os').path.exists(f'{DIR}/font.ttf') else None
+FONT = bpy.data.fonts.load(f'{DIR}/../../public/fonts/unbounded-latin-wght-normal.woff2')
 def words(text, x, y, z, size, mats, depth=.06, width=None, line=None, bevel=0):
     cu = bpy.data.curves.new(text, 'FONT'); cu.body = text; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = depth
     if FONT: cu.font = FONT
@@ -123,9 +123,15 @@ def lamp(x, y, z, size, col, power, rot=(0, 0, 0), kind='AREA'):
 def group(x, y, z, turn):
     global cur
     e = bpy.data.objects.new('g', None); scene.collection.objects.link(e); e.location = (x, y, z); e.rotation_euler = (0, 0, turn); cur = e; return e
-def person(x, y, z, coat, h=1.0, seated=False):
-    m = plain('coat', coat, .7); turned(x, y, z, [(0, .0), (.21, .0), (.23, .25), (.20, .5), (.13, .62), (.06, .66), (.055, .74)], m); 
-    turned(x, y, z + .72, [(0, 0), (.07, .02), (.105, .1), (.11, .17), (.09, .25), (.04, .29), (0, .3)], skin); turned(x, y + .015, z + .82, [(.112, .03), (.122, .1), (.1, .19), (.05, .235), (0, .24)], black)
+def ball(x, y, z, a, b, c, mat, rot=(0, 0, 0)):
+    o = turned(x, y, z, [(math.sin(math.pi * i / 10), -math.cos(math.pi * i / 10)) for i in range(11)], mat, 14, rot); o.scale = (a, b, c); return o
+def person(x, y, z, coat, cook=False):
+    """Seen from behind, leaning a little towards the counter or the shelves."""
+    m = plain('coat', coat, .8); lean = R.uniform(.02, .09); tilt = R.uniform(-.12, .12)
+    ball(x, y, z + .20, .185, .135, .30, m); ball(x, y + lean * .6, z + .44, .235, .125, .15, m)  # back and shoulders
+    for s in (-1, 1): tube([(x + s * .20, y + lean * .6, z + .47), (x + s * .27, y + .08, z + .26), (x + s * .17, y + .32, z + (.5 if cook else .22))], .052, m)
+    turned(x, y + lean, z + .52, [(.055, 0), (.05, .13)], skin, 12); ball(x + tilt * .1, y + lean + .02, z + .73, .083, .098, .115, skin, (0, tilt, 0)); ball(x + tilt * .1, y + lean + .002, z + .755, .094, .104, .112, black, (rad(-14), tilt, 0))
+    if cook: turned(x + tilt * .1, y + lean + .01, z + .79, [(.1, 0), (.1, .05)], cream, 16, (rad(-8), tilt, 0))
 
 # ---------- the ramen shop: x along the wall, y into the building, z up ----------
 group(12.4, 60, 0, rad(-90))
@@ -152,8 +158,8 @@ box(-7.6, 1.75, 1.45, 10.8, .7, .09, roomwood, .02); box(-7.6, 1.95, 1.0, 10.6, 
 warm = light('bulb', (1, .50, .16), 14)
 for x in [-12.4 + i * 1.18 for i in range(8)]:
     tube([(x, 1.6, 4.7), (x, 1.6, 3.55)], .01, black); turned(x, 1.6, 3.28, [(.24, 0), (.2, .1), (.06, .24), (.03, .3), (0, .3)], black); turned(x, 1.6, 3.27, [(0, 0), (.07, .02), (.07, .08), (0, .12)], warm, 14); lamp(x, 1.6, 3.2, .1, (1, .60, .28), 230, kind='POINT')
-for x, c in ((-11.0, (.03, .04, .09)), (-10.05, (.16, .03, .03)), (-7.85, (.05, .05, .05)), (-7.0, (.12, .09, .05)), (-5.35, (.02, .07, .07)), (-4.45, (.1, .1, .11))): person(x, 1.05, 1.0, c); turned(x + .05, 1.6, 1.5, [(0, 0), (.06, 0), (.14, .09), (.135, .09), (0, .05)], cream, 20)
-person(-9.1, 2.7, 1.25, (.7, .68, .62)); person(-6.0, 2.8, 1.25, (.7, .68, .62))
+for x, c in ((-11.0, (.012, .018, .045)), (-10.05, (.07, .012, .012)), (-7.85, (.022, .022, .025)), (-7.0, (.06, .042, .022)), (-5.35, (.010, .032, .034)), (-4.45, (.045, .045, .05))): person(x, 1.05, 1.0, c); turned(x + .05, 1.6, 1.5, [(0, 0), (.06, 0), (.14, .09), (.135, .09), (0, .05)], cream, 20)
+person(-9.1, 2.9, 1.15, (.32, .31, .29), True); person(-6.0, 3.0, 1.15, (.32, .31, .29), True)
 for c, w in holes:
     wide(c, .16, (lo + hi) / 2, w, hi - lo, glass)
     for x in (c - w / 2, c, c + w / 2): box(x, .1, (lo + hi) / 2, .07, .14, hi - lo, wood, .008)
@@ -165,8 +171,9 @@ for c, w in holes:
         moved(turned(0, 0, 0, [(.10, 0), (.10, .012), (.14, .012), (.14, 0)], cream, 30, (rad(90), 0, 0)), x0 + cw / 2, -.085, hi - .34)
     tube([(c - w / 2 - .1, -.03, hi), (c + w / 2 + .1, -.03, hi)], .022, steel)
 # the ordering screen, in a steel housing
-box(0, .0, 3.3, 6.75, .3, 4.5, dark, .05); wide(0, -.155, 3.3, 6.26, 4, picture('menu', 'menu.png', .42)); box(0, -.12, .98, 6.6, .06, .05, light('pink', (1, .06, .30), 16), 0)
+box(0, .0, 3.3, 6.75, .3, 4.5, dark, .05); wide(0, -.155, 3.3, 6.26, 4, picture('menu', 'menu.png', .42)); box(0, -.12, .98, 6.6, .06, .05, light('pink', (1, .03, .22), 1.3), 0)
 # door, and a drinks machine by the corner
+box(8.3, .2, 2.4, 2.9, .16, 4.8, black, 0); boards(6.86, 9.7, .15, 4.75); box(5.95, .2, 4.65, 1.9, .16, .3, wood)
 box(5.95, .16, 2.35, 1.75, .12, 4.3, dark, .02); box(5.95, .07, 2.3, 1.45, .06, 3.7, wood, .02); wide(5.95, .03, 2.95, 1.0, 1.9, light('door glass', (1, .42, .12), 1.0)); box(6.45, -.02, 2.0, .04, .08, .7, steel)
 for x in (5.62, 5.95, 6.28): box(x, .01, 2.95, .03, .04, 1.9, wood, 0)
 box(8.6, -.38, 1.25, 1.35, .85, 2.3, plain('machine', (.62, .66, .68), .3, Coat_Weight=.5), .05); wide(8.6, -.812, 1.62, 1.15, 1.25, light('machine light', (.62, .88, 1), 2.6))

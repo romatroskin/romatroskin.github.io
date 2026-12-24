@@ -3,6 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { MeshReflectorMaterial } from '@react-three/drei'
 import { AdditiveBlending, CatmullRomCurve3, DoubleSide, TubeGeometry, Vector3, type Sprite } from 'three'
 import { HERO, seeded } from '../cityPlan'
+import { STREET_LAMPS_LITE } from '../lights'
+import { wetMaterial } from '../relief'
 import { bladeTexture, glowTexture, puddleTexture, shopfrontTexture, SHOPS } from '../textures'
 
 const ROAD = { length: 700, z: -230 }
@@ -42,7 +44,9 @@ const VENTS: [number, number, number][] = [[8, 0, -50], [-9, 0, -72], [6, 0, -10
 const CABLES: [z: number, y: number][] = [[-84, 11.5], [-96, 12.4], [-109, 11.8], [-121, 13], [-134, 12.2]]
 const sag = (x: number) => (x / 18) ** 2 * 2.2 - 2.2
 
-export function Street({ reflections }: { reflections: boolean }) {
+/** `near`: the camera is still on this stretch, so the road and paving get their relief and glints. */
+export function Street({ reflections, near }: { reflections: boolean; near: boolean }) {
+  const [road, paving] = useMemo(() => (['road', 'paving'] as const).map((kind) => wetMaterial(kind, reflections ? undefined : STREET_LAMPS_LITE)), [reflections])
   const shops = useMemo(shopfronts, [])
   const puddles = useMemo(puddleTexture, [])
   const glow = useMemo(glowTexture, [])
@@ -71,6 +75,25 @@ export function Street({ reflections }: { reflections: boolean }) {
           <meshBasicMaterial color="#080b19" transparent opacity={0.8} />
         )}
       </mesh>
+      {near && (
+        <>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, -52]} material={road} renderOrder={1}>
+            <planeGeometry args={[19.2, 194]} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              <mesh rotation-x={-Math.PI / 2} position={[side * 11.3, 0.14, -52]} material={paving} renderOrder={1}>
+                <planeGeometry args={[3.4, 194]} />
+              </mesh>
+              {/* The curb */}
+              <mesh position={[side * 9.6, 0.07, -52]}>
+                <boxGeometry args={[0.16, 0.15, 194]} />
+                <meshBasicMaterial color="#171a28" />
+              </mesh>
+            </group>
+          ))}
+        </>
+      )}
       {shops.map(({ side, z, h, color, kind }) => (
         <group key={`${side}${z}`} position={[side * 15.5, 0, z]}>
           <mesh position-y={h / 2}>

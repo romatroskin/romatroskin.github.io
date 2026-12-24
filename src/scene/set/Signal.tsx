@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, type Group } from 'three'
 import { STOPS } from '@/film/stops'
 import { cameraAt } from '../cameraPath'
+import { ORDER } from '../lights'
 import { glowTexture } from '../textures'
 
 const LEAD = 0.42 // how far along the film the order runs ahead of the camera
@@ -15,6 +16,7 @@ export function Signal({ filmRef, bloom }: { filmRef: RefObject<number>; bloom: 
   const lights = useRef<Group>(null)
   const map = useMemo(glowTexture, [])
   useFrame(({ clock }) => {
+    ORDER.at.copy(lights.current!.children[0].position)
     const breathe = Math.sin(clock.elapsedTime * 0.9) * 0.03
     lights.current!.children.forEach((light, i) => {
       const at = filmRef.current! + LEAD + breathe - i * 0.009

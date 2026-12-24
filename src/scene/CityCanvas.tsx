@@ -77,10 +77,10 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       <ambientLight intensity={Math.PI} />
       <CameraRig positionRef={positionRef} filmRef={filmRef} parallax={experience === 'full'} />
       <Towers count={quality.towers} />
-      <Street reflections={quality.reflections} />
+      <Street reflections={quality.reflections} near={stop <= 2} />
       {stop <= 2 && <Traffic count={quality.cars} />}
       {/* Only what the camera is at, or about to reach, exists. */}
-      {stop <= 2 && <Shop pinned={pinned} />}
+      {stop <= 2 && <Shop pinned={pinned} mirrored={!quality.reflections} fine={quality.dpr > 1.25} />}
       {stop >= 1 && stop <= 3 && <ServerHall />}
       {stop >= 2 && stop <= 4 && <ControlRoom />}
       {stop >= 3 && stop <= 5 && <RainPhone pinned={pinned} />}
