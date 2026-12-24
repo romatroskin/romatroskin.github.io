@@ -4,6 +4,7 @@ import { AdditiveBlending, DoubleSide, MathUtils, type Group, type MeshBasicMate
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
 import { glowTexture, idleTexture, screenTexture } from '../textures'
+import { OpenedDemo } from './OpenedDemo'
 
 const { position, yaw, width, height } = SCREENS['control-room']
 const FLOOR = 19.6
@@ -42,6 +43,7 @@ export function ControlRoom({ pinned }: { pinned: boolean }) {
           <planeGeometry args={[width, height]} />
           <meshBasicMaterial ref={board} map={idleTexture('board')} transparent opacity={0.92} />
         </mesh>
+        {!pinned && <OpenedDemo screen="board" size={[width, height]} far={26} near={19} />}
         {[-1, 1].map((side) => (
           <mesh key={side} position={[(side * (width + 0.3)) / 2, 0, 0]}>
             <boxGeometry args={[0.05, height * 0.7, 0.05]} />

@@ -6,6 +6,7 @@ import { useOrder } from '@/order/OrderContext'
 import { SCREENS } from '../cityPlan'
 import { ScreenAnchor } from '../ScreenAnchor'
 import { glowTexture, idleTexture } from '../textures'
+import { OpenedDemo } from './OpenedDemo'
 
 const { position, yaw, width, height } = SCREENS.phone
 
@@ -35,6 +36,7 @@ export function RainPhone({ pinned }: { pinned: boolean }) {
           <planeGeometry args={[width * 0.94, height * 0.96]} />
           <meshBasicMaterial map={idleTexture('phone')} color={pinned ? '#d8d8e4' : '#ffffff'} />
         </mesh>
+        {!pinned && <OpenedDemo screen="phone" size={[width, height]} far={24} near={15} />}
       </ScreenAnchor>
       {[1.7, 2.5, 3.6].map((radius) => (
         <mesh key={radius} position={[position[0], 0.05, position[2]]} rotation-x={-Math.PI / 2}>
