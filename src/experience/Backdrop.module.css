@@ -23,6 +23,7 @@
 .still[data-stop='engine'] { --still: url('/stills/engine-wide.webp'); }
 .still[data-stop='control-room'] { --still: url('/stills/control-room-wide.webp'); }
 .still[data-stop='phone'] { --still: url('/stills/phone-wide.webp'); }
+.still[data-stop='watch'] { --still: url('/stills/watch-wide.webp'); }
 .still[data-stop='contact'] { --still: url('/stills/contact-wide.webp'); }
 
 @media (max-aspect-ratio: 1) {
@@ -31,6 +32,7 @@
   .still[data-stop='engine'] { --still: url('/stills/engine-tall.webp'); }
   .still[data-stop='control-room'] { --still: url('/stills/control-room-tall.webp'); }
   .still[data-stop='phone'] { --still: url('/stills/phone-tall.webp'); }
+  .still[data-stop='watch'] { --still: url('/stills/watch-tall.webp'); }
   .still[data-stop='contact'] { --still: url('/stills/contact-tall.webp'); }
 }
 

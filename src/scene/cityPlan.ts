@@ -81,4 +81,5 @@ export const SCREENS: Record<PanelStop, ScreenPlace> = {
   storefront: screen('storefront', 115, [12.4, 3.3, -60], -Math.PI / 2),
   'control-room': screen('control-room', 122, [0.48, 24.8, -216]),
   phone: screen('phone', 142, [0.4, 2.55, -299.9]),
+  watch: screen('watch', 55, [1.85, 29.6, -346]),
 }

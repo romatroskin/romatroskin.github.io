@@ -8,6 +8,7 @@ import { ControlRoomStop } from './ControlRoomStop'
 import { EngineStop } from './EngineStop'
 import { PhoneStop } from './PhoneStop'
 import { StorefrontStop } from './StorefrontStop'
+import { WatchStop } from './WatchStop'
 
 const show = (Stop: ComponentType) =>
   render(<ExperienceProvider><FilmProvider><OrderProvider><Stop /></OrderProvider></FilmProvider></ExperienceProvider>)
@@ -21,10 +22,11 @@ it.each([['shop', StorefrontStop], ['dashboard', ControlRoomStop]])('the %s lead
 
 it.each([
   ['More about websites', '/websites-and-online-shops', StorefrontStop],
-  ['See our watch film', '/ovel-watch', StorefrontStop],
   ['How we built it', '/kumo-ramen', EngineStop],
   ['More about web apps', '/custom-web-apps', ControlRoomStop],
   ['More about mobile apps', '/mobile-apps', PhoneStop],
+  ['How we made it', '/ovel-watch', WatchStop],
+  ['Take it apart yourself (opens in a new tab)', 'https://watch.puffpuff.dev/', WatchStop],
 ])('%s leads to %s', (name, href, Stop) => {
   show(Stop)
   expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)

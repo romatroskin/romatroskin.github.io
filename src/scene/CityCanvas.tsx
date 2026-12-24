@@ -17,6 +17,7 @@ import { Signal } from './set/Signal'
 import { Sky, Sunrise } from './set/Sunrise'
 import { Street } from './set/Street'
 import { Towers } from './set/Towers'
+import { WatchScreen } from './set/WatchScreen'
 
 function Lifecycle({ onReady, onLost }: Pick<SceneProps, 'onReady' | 'onLost'>) {
   const canvas = useThree((state) => state.gl.domElement)
@@ -78,8 +79,9 @@ export default function CityCanvas({ experience, onReady, onLost }: SceneProps) 
       {stop <= 2 && <Shop pinned={pinned} />}
       {stop >= 1 && stop <= 3 && <ServerHall />}
       {stop >= 2 && stop <= 4 && <ControlRoom />}
-      {stop >= 3 && <RainPhone pinned={pinned} />}
-      {stop >= 3 && <Sunrise filmRef={filmRef} />}
+      {stop >= 3 && stop <= 5 && <RainPhone pinned={pinned} />}
+      {stop >= 4 && <WatchScreen filmRef={filmRef} />}
+      {stop >= 5 && <Sunrise filmRef={filmRef} />}
       <Rain count={quality.rain} />
       <Signal filmRef={filmRef} bloom={quality.bloom} />
       {quality.bloom && <Effects />}

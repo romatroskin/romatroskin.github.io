@@ -6,6 +6,7 @@ export const PANEL_SIZE = {
   storefront: { width: 720, height: 460 },
   'control-room': { width: 860, height: 500 },
   phone: { width: 320, height: 640 },
+  watch: { width: 800, height: 500 },
 } satisfies Partial<Record<StopId, { width: number; height: number }>>
 
 export type PanelStop = keyof typeof PANEL_SIZE

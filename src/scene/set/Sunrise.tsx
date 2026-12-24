@@ -6,7 +6,7 @@ import { glowTexture } from '../textures'
 
 const NIGHT = new Color('#141433')
 const DAWN = new Color('#a8566a')
-const dawnAt = (position: number) => MathUtils.smoothstep(position, 4.4, 5)
+const dawnAt = (position: number) => MathUtils.smoothstep(position, 5.4, 6)
 
 /** Background and haze: night blue until the climb, thick inside the cloud, warm above it. */
 export function Sky({ filmRef }: { filmRef: RefObject<number> }) {
@@ -16,7 +16,7 @@ export function Sky({ filmRef }: { filmRef: RefObject<number> }) {
     const dawn = dawnAt(filmRef.current!)
     background.lerpColors(NIGHT, DAWN, dawn)
     fog.color.copy(background)
-    const inCloud = Math.exp(-(((camera.position.y - CLOUD_BASE) / 8) ** 2)) * MathUtils.smoothstep(filmRef.current!, 4.2, 4.5)
+    const inCloud = Math.exp(-(((camera.position.y - CLOUD_BASE) / 8) ** 2)) * MathUtils.smoothstep(filmRef.current!, 5.2, 5.5)
     fog.density = MathUtils.lerp(0.0066, 0.0034, dawn) + inCloud * 0.05
   })
   return (

@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from 'three'
+import { STOPS } from '@/film/stops'
 
 type Triple = [number, number, number]
 interface Key {
@@ -20,8 +21,10 @@ const KEYS: Key[] = [
   { at: 3.35, eye: [-9, 23, -222], target: [-6, 17, -246] },
   { at: 3.7, eye: [-5, 9, -258], target: [-2, 5, -288] },
   { at: 4, eye: [-1.6, 2.75, -292], target: [-1.6, 2.75, -304] },
-  { at: 4.5, eye: [0, 42, -338], target: [0, 50, -420] },
-  { at: 5, eye: [0, 95, -400], target: [0, 98, -600] },
+  { at: 4.5, eye: [-3, 17, -305], target: [-2, 22, -346] },
+  { at: 5, eye: [-4, 30, -322], target: [-4, 30, -346] },
+  { at: 5.5, eye: [-3, 58, -346], target: [-2, 63, -440] },
+  { at: 6, eye: [0, 95, -400], target: [0, 98, -600] },
 ]
 
 const WIDE_ASPECT = 1.6
@@ -48,7 +51,7 @@ function sample(i: number, t: number, field: 'eye' | 'target') {
 }
 
 export function cameraAt(position: number, aspect: number) {
-  const p = MathUtils.clamp(position, 0, 5)
+  const p = MathUtils.clamp(position, 0, STOPS.length - 1)
   let i = KEYS.findIndex((key) => key.at > p) - 1
   if (i < 0) i = KEYS.length - 2
   const t = (p - KEYS[i].at) / (KEYS[i + 1].at - KEYS[i].at)

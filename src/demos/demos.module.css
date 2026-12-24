@@ -304,6 +304,28 @@
   fill: var(--amber);
 }
 
+/* --- Watch film: the photo sits under the canvas until the film is ready. --- */
+.watch {
+  max-width: 800px;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  background: #050a18;
+  border-radius: 10px;
+}
+
+.watch img,
+.watch canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.watch .badge {
+  z-index: 1;
+  background: rgb(5 6 15 / 0.75);
+}
+
 /* --- Phone --- */
 .phone {
   display: flex;

@@ -24,7 +24,7 @@ export const en = {
     fullLabel: 'Try the full version (opens in a new tab)',
     websites: { label: 'More about websites', href: '/websites-and-online-shops' },
     kumo: { label: 'How we built it', href: '/kumo-ramen' },
-    watch: { label: 'See our watch film', href: '/ovel-watch' },
+    watch: { label: 'How we made it', href: '/ovel-watch' },
     webApps: { label: 'More about web apps', href: '/custom-web-apps' },
     mobileApps: { label: 'More about mobile apps', href: '/mobile-apps' },
   },
@@ -76,6 +76,13 @@ export const en = {
     total: 'Total',
     ready: 'Your order is ready',
     cooking: 'Your order is cooking',
+  },
+  watch: {
+    name: 'Watch film',
+    alt: 'A mechanical watch with a blue ring, its parts visible through the glass.',
+    full: 'Take it apart yourself',
+    fullLabel: 'Take it apart yourself (opens in a new tab)',
+    href: 'https://watch.puffpuff.dev/',
   },
   contact: {
     steps: ['Tell us the problem.', 'See a working first version.', 'Launch and keep improving.'],

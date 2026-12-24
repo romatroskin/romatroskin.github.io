@@ -23,6 +23,10 @@ export const es: Text = {
       title: 'En el bolsillo de tus clientes.',
       body: 'Apps para iPhone y Android hechas con un solo código en Flutter.',
     },
+    watch: {
+      title: 'Deja que lo vean por dentro.',
+      body: 'Sigue deslizando y el reloj se abre. Podemos hacer una película así para lo que vendes.',
+    },
     contact: {
       title: 'Hagamos tu proyecto.',
       body: 'Cuéntanos qué necesita tu negocio. Lo leemos y te respondemos en español.',
@@ -46,7 +50,7 @@ export const es: Text = {
     fullLabel: 'Versión completa (en inglés), se abre en otra pestaña',
     websites: { label: 'Más sobre sitios web', href: '/es/sitios-web-y-tiendas-en-linea' },
     kumo: { label: 'Cómo la hicimos', href: '/es/kumo-ramen' },
-    watch: { label: 'Mira la película del reloj', href: '/es/reloj-ovel' },
+    watch: { label: 'Cómo lo hicimos', href: '/es/reloj-ovel' },
     webApps: { label: 'Más sobre aplicaciones web', href: '/es/aplicaciones-web-a-la-medida' },
     mobileApps: { label: 'Más sobre apps móviles', href: '/es/aplicaciones-moviles' },
   },
@@ -97,6 +101,13 @@ export const es: Text = {
     total: 'Total',
     ready: 'Tu pedido está listo',
     cooking: 'Estamos preparando tu pedido',
+  },
+  watch: {
+    name: 'Película del reloj',
+    alt: 'Un reloj mecánico con aro azul y las piezas a la vista a través del cristal.',
+    full: 'Desármalo tú',
+    fullLabel: 'Desármalo tú (se abre en otra pestaña)',
+    href: 'https://watch.puffpuff.dev/es/',
   },
   contact: {
     steps: ['Cuéntanos el problema.', 'Prueba una primera versión.', 'Lanzamos y seguimos mejorando.'],

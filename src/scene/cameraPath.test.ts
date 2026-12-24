@@ -6,7 +6,7 @@ import { buildTowers, HERO, HERO_WALLS, SCREENS } from './cityPlan'
 import { QUALITY } from './quality'
 
 const LANDSCAPE = 1.6
-const steps = Array.from({ length: 1001 }, (_, i) => i * 0.005)
+const steps = Array.from({ length: 1201 }, (_, i) => i * 0.005)
 
 describe('cameraAt', () => {
   it('moves without sudden jumps', () => {
@@ -66,7 +66,7 @@ describe('the tower at the end of the avenue', () => {
   })
 })
 
-describe.each(['storefront', 'control-room', 'phone'] as const)('the %s screen', (stop) => {
+describe.each(['storefront', 'control-room', 'phone', 'watch'] as const)('the %s screen', (stop) => {
   const { position, yaw, width, height } = SCREENS[stop]
 
   it('is faced within 6 degrees at its stop', () => {

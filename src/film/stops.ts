@@ -1,4 +1,4 @@
-export type StopId = 'city' | 'storefront' | 'engine' | 'control-room' | 'phone' | 'contact'
+export type StopId = 'city' | 'storefront' | 'engine' | 'control-room' | 'phone' | 'watch' | 'contact'
 
 export const STOPS: { id: StopId; title: string; body: string }[] = [
   {
@@ -25,6 +25,11 @@ export const STOPS: { id: StopId; title: string; body: string }[] = [
     id: 'phone',
     title: "In your customers' pockets.",
     body: 'iOS and Android apps from a single Flutter codebase.',
+  },
+  {
+    id: 'watch',
+    title: 'Let people look inside.',
+    body: 'Keep scrolling and the watch opens up. We can make a film like this for what you sell.',
   },
   {
     id: 'contact',

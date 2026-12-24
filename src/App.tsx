@@ -13,6 +13,7 @@ import { ControlRoomStop } from '@/stops/ControlRoomStop'
 import { EngineStop } from '@/stops/EngineStop'
 import { PhoneStop } from '@/stops/PhoneStop'
 import { StorefrontStop } from '@/stops/StorefrontStop'
+import { WatchStop } from '@/stops/WatchStop'
 import { TEXT, TextContext, type Language } from '@/text/TextContext'
 
 function Page() {
@@ -28,6 +29,7 @@ function Page() {
         <EngineStop />
         <ControlRoomStop />
         <PhoneStop />
+        <WatchStop />
         <ContactStop />
       </main>
     </>

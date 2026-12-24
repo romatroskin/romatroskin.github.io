@@ -1,6 +1,7 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, type Group } from 'three'
+import { STOPS } from '@/film/stops'
 import { cameraAt } from '../cameraPath'
 import { glowTexture } from '../textures'
 
@@ -18,7 +19,7 @@ export function Signal({ filmRef, bloom }: { filmRef: RefObject<number>; bloom: 
     lights.current!.children.forEach((light, i) => {
       const at = filmRef.current! + LEAD + breathe - i * 0.009
       const { eye } = cameraAt(at, 1.6)
-      const beyond = Math.max(0, at - 5) // past the last stop it flies on towards the sunrise
+      const beyond = Math.max(0, at - (STOPS.length - 1)) // past the last stop it flies on towards the sunrise
       light.position.set(eye.x + beyond * 30, eye.y - 1.1 + beyond * 22, eye.z - beyond * 190)
     })
   })
