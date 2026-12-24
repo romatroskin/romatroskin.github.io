@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, InstancedMesh, MeshBasicMaterial, Object3D, type WebGLProgramParametersWithUniforms } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { Color, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, type WebGLProgramParametersWithUniforms } from 'three'
 import { buildTowers, HERO_WALLS, SETBACK, seeded, type Box } from '../cityPlan'
-import { screenTexture, TILE, windowTexture, type ScreenKind } from '../textures'
+import { screenTexture, TILE, windowTexture } from '../textures'
 
 const place = new Object3D()
 
@@ -141,16 +142,53 @@ const HERO_TUBES: Box[] = [
   { x: 16.6, y: 60, z: -149.2, w: 0.3, h: 86, d: 0.3 },
 ]
 
-const BILLBOARDS: { kind: ScreenKind; x: number; y: number; z: number; h: number }[] = [
-  { kind: 'dashboard', x: 13.4, y: 27, z: 14, h: 13 },
-  { kind: 'shop', x: -13.6, y: 24, z: -8, h: 12 },
-  { kind: 'app', x: 13.6, y: 19, z: -34, h: 12 },
-  { kind: 'watch', x: -13.4, y: 30, z: -74, h: 14 },
-  { kind: 'shop', x: 13.4, y: 33, z: -100, h: 15 },
-  { kind: 'app', x: 0, y: 48, z: -149, h: 34 },
-  { kind: 'app', x: -13.5, y: 18, z: -330, h: 12 },
-  { kind: 'dashboard', x: 13.5, y: 24, z: -352, h: 14 },
+/** Our showcases on the city's screens. With two pictures, a screen fades between them. For a new one, add its pictures here. */
+const SHOWS = {
+  watch: ['watch', 'watch-open'],
+  ramen: ['shop'],
+  ramenApp: ['app'],
+  ramenSales: ['dashboard'],
+}
+
+/** The last two stand beside the watch film, which should be the only watch in view there. */
+const BILLBOARDS: { show: keyof typeof SHOWS; x: number; y: number; z: number; h: number }[] = [
+  { show: 'ramenSales', x: 13.4, y: 27, z: 14, h: 13 },
+  { show: 'watch', x: -13.6, y: 24, z: -8, h: 12 },
+  { show: 'ramenApp', x: 13.6, y: 19, z: -34, h: 12 },
+  { show: 'ramen', x: -13.4, y: 30, z: -74, h: 14 },
+  { show: 'ramenSales', x: 13.4, y: 33, z: -100, h: 15 },
+  { show: 'watch', x: 0, y: 48, z: -149, h: 34 },
+  { show: 'ramenApp', x: -13.5, y: 18, z: -330, h: 12 },
+  { show: 'ramen', x: 13.5, y: 24, z: -352, h: 14 },
 ]
+
+function Billboard({ show, x, y, z, h }: (typeof BILLBOARDS)[number]) {
+  const second = useRef<MeshBasicMaterial>(null)
+  const [front, back] = SHOWS[show].map((name) => screenTexture(name))
+  useFrame(({ clock }) => {
+    // About four seconds on each picture, one second to change
+    if (second.current) second.current.opacity = MathUtils.clamp(Math.sin((clock.elapsedTime * Math.PI) / 5) * 3.2 + 0.5, 0, 1)
+  })
+  return (
+    <group position={[x, y, z]}>
+      <mesh>
+        <planeGeometry args={[h * 0.714, h]} />
+        <meshBasicMaterial map={front} />
+      </mesh>
+      {back && (
+        <mesh position-z={0.06}>
+          <planeGeometry args={[h * 0.714, h]} />
+          <meshBasicMaterial ref={second} map={back} transparent opacity={0} />
+        </mesh>
+      )}
+      {/* Bracket back to the tower. */}
+      <mesh position={[0, 0, -0.35]}>
+        <boxGeometry args={[Math.min(h * 0.75, (SETBACK - Math.abs(x)) * 2 + 1), h * 1.04, 0.5]} />
+        <meshBasicMaterial color="#0a0e20" />
+      </mesh>
+    </group>
+  )
+}
 
 export function Towers({ count }: { count: number }) {
   const towers = useMemo(() => buildTowers(count), [count])
@@ -161,10 +199,6 @@ export function Towers({ count }: { count: number }) {
     return material
   }, [])
   const light = useMemo(() => new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), [])
-  const screens = useMemo(
-    () => ({ shop: screenTexture('shop'), dashboard: screenTexture('dashboard'), app: screenTexture('app'), watch: screenTexture('watch') }),
-    [],
-  )
 
   return (
     <>
@@ -172,19 +206,7 @@ export function Towers({ count }: { count: number }) {
       <Boxes boxes={HERO_WALLS} material={walls} />
       <Boxes boxes={neon} material={light} colors={NEON} />
       <Boxes boxes={HERO_TUBES} material={light} colors={HERO_NEON} />
-      {BILLBOARDS.map(({ kind, x, y, z, h }) => (
-        <group key={`${x},${z}`} position={[x, y, z]}>
-          <mesh>
-            <planeGeometry args={[h * 0.714, h]} />
-            <meshBasicMaterial map={screens[kind]} />
-          </mesh>
-          {/* Bracket back to the tower. */}
-          <mesh position={[0, 0, -0.35]}>
-            <boxGeometry args={[Math.min(h * 0.75, (SETBACK - Math.abs(x)) * 2 + 1), h * 1.04, 0.5]} />
-            <meshBasicMaterial color="#0a0e20" />
-          </mesh>
-        </group>
-      ))}
+      {BILLBOARDS.map((board) => <Billboard key={`${board.x},${board.z}`} {...board} />)}
     </>
   )
 }

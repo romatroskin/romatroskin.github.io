@@ -64,11 +64,9 @@ export const glowTexture = once(() => {
   return texture
 })
 
-export type ScreenKind = 'shop' | 'dashboard' | 'app' | 'watch'
-
-/** Our own work, up on the towers. */
-export const screenTexture = once((kind: ScreenKind) => {
-  const texture = new TextureLoader().load(`/city/${kind}.webp`)
+/** A picture from public/city, 500 by 700. */
+export const screenTexture = once((name: string) => {
+  const texture = new TextureLoader().load(`/city/${name}.webp`)
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   return texture
