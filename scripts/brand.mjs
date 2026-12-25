@@ -42,7 +42,7 @@ const card = (headline) => `<style>
   @font-face { font-family: Unbounded; font-weight: 200 900; src: url(${data('public/fonts/unbounded-latin-wght-normal.woff2', 'font/woff2')}) }
   * { margin: 0; box-sizing: border-box }
   body { display: flex; flex-direction: column; justify-content: space-between; width: 1200px; height: 630px; padding: 62px 72px 76px; color: #eef2ff; font: 700 70px/1.17 Unbounded;
-    background: linear-gradient(rgb(5 6 15 / 0.5), rgb(5 6 15 / 0.35) 40%, rgb(5 6 15 / 0.6)), url(${data('public/stills/city-wide.webp', 'image/webp')}) center / cover }
+    background: linear-gradient(rgb(5 6 15 / 0.5), rgb(5 6 15 / 0.3) 40%, rgb(5 6 15 / 0.8) 72%), url(${data('public/stills/city-wide.webp', 'image/webp')}) center / cover }
   div { display: flex; align-items: center; gap: 20px; font-size: 31px; font-weight: 600 }
   svg { height: 68px }
 </style><div>${logo}Puff Puff Dev</div><p>${headline}</p>`
