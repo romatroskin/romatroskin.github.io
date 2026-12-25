@@ -2,8 +2,8 @@ import { useId, useState } from 'react'
 import { DISHES, orderTotal } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
 import { useText } from '@/text/TextContext'
-import { Bowl } from './Bowl'
 import { DemoFrame } from './DemoFrame'
+import { DishPhoto } from './DishPhoto'
 import { dishNames } from './orderText'
 import styles from './demos.module.css'
 
@@ -32,7 +32,7 @@ export function Phone() {
       </button>
       {!open && (
         <div className={styles.bowls} data-testid="bowls">
-          {order.items.map((id) => <Bowl key={id} dish={id} />)}
+          {order.items.map((id) => <DishPhoto key={id} dish={id} />)}
         </div>
       )}
       <div id={detailsId} className={styles.receipt}>

@@ -24,20 +24,27 @@
   font-weight: 600;
 }
 
-/* --- Shop: a lit sign in the dark, so it uses its own warm brand. --- */
+/* --- Shop: the restaurant's own look, the same as in the full version. --- */
 .shop {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1rem;
   max-width: 720px;
-  padding: 1.4rem;
-  background: #fff4e0;
-  color: #2b1510;
-  border-radius: 10px;
+  padding: 1.2rem;
+  background: #0e0c0b;
+  color: #f7efe3;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px #3a322a;
 }
 
 .shop :focus-visible {
-  outline-color: #2b1510;
+  outline-color: #f7efe3;
+}
+
+.shop .badge {
+  top: 1.1rem;
+  right: 1.2rem;
+  color: #c0b2a1;
 }
 
 .shopTop {
@@ -49,57 +56,68 @@
 }
 
 .shopTop strong {
-  color: #a81f18;
-  font: 700 1.5rem/1.2 var(--font-display);
+  font: 700 1.4rem/1.2 var(--font-display);
+}
+
+.shopTop span {
+  color: #c0b2a1;
 }
 
 .menu {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.9rem;
+  gap: 0.8rem;
+  min-height: 0;
 }
 
 .menu li {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-content: end;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.9rem;
-  background: #fffaf0;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px #ecd9b8;
+  gap: 0.6rem 0.5rem;
+  overflow: hidden;
+  background: #1f1a16;
+  border-radius: 12px;
 }
 
 .menu li[data-added='true'] {
-  box-shadow: inset 0 0 0 3px #a81f18;
+  box-shadow: 0 0 0 3px #ff8a5c;
 }
 
-.menu svg,
+.menu img,
 .menu button {
   grid-column: 1 / -1;
 }
 
-.menu svg {
+.menu img {
   width: 100%;
-  max-height: 150px;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
 }
 
 .dish {
+  padding-left: 0.8rem;
+  font-weight: 700;
+}
+
+.price {
+  padding-right: 0.8rem;
   font-weight: 700;
 }
 
 .menu button {
+  margin: 0 0.8rem 0.8rem;
   background: none;
-  border: 2px solid #a81f18;
-  border-radius: 6px;
-  color: #a81f18;
+  border: 1px solid #8d7c69;
+  border-radius: 10px;
+  color: #f7efe3;
 }
 
 .menu button:hover {
-  background: #a81f18;
-  color: #fff;
+  background: #2f271f;
 }
 
 .checkout {
@@ -112,16 +130,16 @@
 .demo .place {
   min-height: 52px;
   padding: 0 1.6rem;
-  background: #a81f18;
+  background: #c62f1c;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   color: #fff;
   white-space: nowrap;
 }
 
 .demo .place:disabled {
-  background: #e5d3b4;
-  color: #5d4636;
+  background: #262019;
+  color: #c0b2a1;
   cursor: default;
 }
 
@@ -334,7 +352,7 @@
   max-width: 320px;
   min-height: 560px;
   padding: 3.4rem 1.1rem 1.4rem;
-  background: linear-gradient(170deg, #1d1440, #0b1b33 60%, #0b0f1e);
+  background: linear-gradient(170deg, #2a1810, #120e0c 55%, #0b0a0a);
   border-radius: 38px;
   box-shadow: 0 0 0 8px #11131c, 0 0 0 9px #3a4160;
 }
@@ -373,18 +391,20 @@
 
 .bowls {
   display: flex;
-  justify-content: center;
-  margin-block: auto;
+  flex: 1;
+  gap: 3px;
+  min-height: 0;
+  margin-inline: -1.1rem;
 }
 
-.bowls svg {
-  flex: 0 1 200px;
+/* One bowl fills the screen's width. Several share it side by side. */
+.bowls img {
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
-}
-
-/* Several bowls overlap a little, like on a tray. */
-.bowls svg + svg {
-  margin-left: -2.2rem;
+  height: 100%;
+  min-height: 200px;
+  object-fit: cover;
 }
 
 .progress {
@@ -452,15 +472,28 @@
     grid-template-columns: 1fr;
   }
   .menu li {
-    grid-template-columns: 84px 1fr auto;
-    align-content: center;
+    grid-template-columns: 7.5rem 1fr auto;
+    grid-template-rows: auto auto;
   }
-  .menu svg {
-    grid-column: 1;
-    grid-row: 1 / 3;
+  .menu img {
+    grid-area: auto;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 7.5rem;
+  }
+  /* The photo fills its side of the row and never makes the row taller. */
+  .menu li {
+    position: relative;
+    column-gap: 0.9rem;
+    padding-top: 0.8rem;
+  }
+  .dish {
+    grid-column: 2;
+    padding-left: 0;
   }
   .menu button {
     grid-column: 2 / -1;
+    margin-left: 0;
   }
   .checkout {
     flex-direction: column;

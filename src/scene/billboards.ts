@@ -19,5 +19,5 @@ export const BILLBOARDS: { show: keyof typeof SHOWS; x: number; y: number; z: nu
 ]
 
 /** The color each show throws on the walls around it. */
-const THROWS: Record<keyof typeof SHOWS, string> = { watch: '#5f86c8', ramen: '#d0452c', ramenApp: '#6a4ce0', ramenSales: '#1f8fa6' }
+const THROWS: Record<keyof typeof SHOWS, string> = { watch: '#5f86c8', ramen: '#d0452c', ramenApp: '#c9713c', ramenSales: '#1f8fa6' }
 export const SCREEN_LIGHT = BILLBOARDS.map(({ show, x, y, z, h }) => ({ x, y, z, h, color: THROWS[show] }))

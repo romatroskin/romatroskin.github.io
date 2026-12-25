@@ -72,7 +72,7 @@ describe('connected demos', () => {
   })
 
   it('draws the ordered bowls on the phone and marks the step', async () => {
-    const bowls = () => phone().getByTestId('bowls').querySelectorAll('svg')
+    const bowls = () => phone().getByTestId('bowls').querySelectorAll('img')
     expect(bowls()).toHaveLength(1)
     expect(view.container.querySelector('[aria-current=step]')).toHaveTextContent('Cooking')
     await userEvent.click(dashboard().getByRole('button', { name: 'Mark ready' }))

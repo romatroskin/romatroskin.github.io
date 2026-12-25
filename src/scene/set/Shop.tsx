@@ -68,8 +68,8 @@ export function Shop({ pinned, mirrored, fine }: { pinned: boolean; mirrored: bo
       <ScreenAnchor stop="storefront" width={WIDTH} height={HEIGHT} position={[0, position[1], 0.17]}>
         <mesh>
           <planeGeometry args={[WIDTH, HEIGHT]} />
-          {/* Dimmed, or its glow would wash out the street. Darker still where the demo card sits in front of it. */}
-          <meshBasicMaterial map={screen} color={pinned ? '#8a8a8a' : '#4a3a34'} />
+          {/* Darker where the demo card sits in front of it. */}
+          <meshBasicMaterial map={screen} color={pinned ? '#ffffff' : '#a89c94'} />
         </mesh>
       </ScreenAnchor>
     </group>

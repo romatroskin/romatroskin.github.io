@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { DISHES, type DishId } from '@/order/order'
 import { useOrder } from '@/order/OrderContext'
 import { useText } from '@/text/TextContext'
-import { Bowl } from './Bowl'
 import { DemoFrame } from './DemoFrame'
+import { DishPhoto } from './DishPhoto'
 import styles from './demos.module.css'
 
 const MENU = Object.keys(DISHES) as DishId[]
@@ -27,9 +27,9 @@ export function Storefront() {
           const added = basket.includes(id)
           return (
             <li key={id} data-added={added}>
-              <Bowl dish={id} />
+              <DishPhoto dish={id} />
               <span className={styles.dish}>{words.dishes[id]}</span>
-              <span>${DISHES[id].price}</span>
+              <span className={styles.price}>${DISHES[id].price}</span>
               <button type="button" onClick={() => toggle(id)} aria-label={`${added ? shop.remove : shop.add} ${words.dishes[id]}`}>
                 {added ? shop.remove : shop.add}
               </button>
